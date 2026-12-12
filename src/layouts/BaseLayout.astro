@@ -162,6 +162,40 @@ const structuredData = {
       const revealItems =
         document.querySelectorAll<HTMLElement>("[data-reveal]");
 
+      // Scroll state. While the page is moving, hover effects are suspended so rows
+      // passing under a resting cursor do not flash; while it is moving fast,
+      // reveals skip their fade so content never trails behind the scroll.
+      const root = document.documentElement;
+      const hoverQuery = window.matchMedia("(hover: hover)");
+      const FAST_SCROLL = 1; // px per millisecond
+      const SCROLL_IDLE = 140; // milliseconds
+      let scrollSpeed = 0;
+      let lastScrollY = window.scrollY;
+      let lastScrollTime = performance.now();
+      let scrollIdleTimer = 0;
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          const now = performance.now();
+          const elapsed = now - lastScrollTime;
+          if (elapsed > 0) {
+            const current = Math.abs(window.scrollY - lastScrollY) / elapsed;
+            scrollSpeed = scrollSpeed * 0.5 + current * 0.5;
+          }
+          lastScrollY = window.scrollY;
+          lastScrollTime = now;
+
+          if (hoverQuery.matches) root.dataset.scrolling = "true";
+          window.clearTimeout(scrollIdleTimer);
+          scrollIdleTimer = window.setTimeout(() => {
+            scrollSpeed = 0;
+            delete root.dataset.scrolling;
+          }, SCROLL_IDLE);
+        },
+        { passive: true },
+      );
+
       if (
         motionQuery.matches &&
         "IntersectionObserver" in window &&
@@ -177,6 +211,9 @@ const structuredData = {
             (entries) => {
               for (const entry of entries) {
                 if (!entry.isIntersecting) continue;
+                if (scrollSpeed > FAST_SCROLL) {
+                  entry.target.classList.add("is-instant");
+                }
                 entry.target.classList.add("is-visible");
                 observer.unobserve(entry.target);
               }

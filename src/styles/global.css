@@ -142,7 +142,6 @@ html[data-motion="ready"] [data-reveal] {
   --reveal-from: translateY(var(--motion-distance));
   opacity: 0;
   transform: var(--reveal-from);
-  will-change: opacity, transform;
 }
 
 html[data-motion="ready"] [data-reveal="slide"] {
@@ -161,7 +160,16 @@ html[data-motion="ready"] [data-reveal].is-visible {
   opacity: 1;
   transform: none;
   animation: reveal-in var(--motion-base) var(--ease-out) var(--reveal-delay, 0ms) backwards;
-  will-change: auto;
+}
+
+/* Revealed during a fast scroll: show at once instead of fading in behind the reader. */
+html[data-motion="ready"] [data-reveal].is-visible.is-instant {
+  animation: none;
+}
+
+/* Set by the layout script while the page is scrolling, on devices that can hover. */
+html[data-scrolling] body {
+  pointer-events: none;
 }
 
 @keyframes reveal-in {
@@ -204,7 +212,6 @@ html[data-motion="ready"] [data-reveal].is-visible {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
-    will-change: auto;
   }
 
   .site-header,
