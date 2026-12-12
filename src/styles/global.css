@@ -1,6 +1,7 @@
 :root {
   --ink: #17222b;
   --ink-deep: #0c151c;
+  --ink-mid: #142430;
   --ink-soft: #5f696f;
   --canvas: #f2eee4;
   --paper: #fbf8f0;
@@ -16,11 +17,14 @@
   --line: rgba(23, 34, 43, 0.22);
   --line-strong: rgba(23, 34, 43, 0.72);
   --focus: #08718a;
-  --font-display: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+  /* Arial Black is missing on iOS and Android. Display type is set at weight 900 so the
+     system-ui fallback resolves to its black cut (SF, Roboto) instead of a plain bold. */
+  --font-display: "Arial Black", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-editorial: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --font-body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-label: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --max: 1320px;
+  --content: calc(var(--max) - 2 * var(--gutter));
   --measure: 720px;
   --gutter: clamp(18px, 4vw, 56px);
   --section-space: clamp(56px, 7vw, 104px);
@@ -30,6 +34,8 @@
   --text-feature: clamp(3.2rem, 6vw, 6rem);
   --text-card: clamp(2.5rem, 4.2vw, 4.5rem);
   --text-quote: clamp(2.2rem, 4.6vw, 4.75rem);
+  --text-label: 0.75rem;
+  --text-label-sm: 0.6875rem;
   --header-offset: 78px;
   --space-xs: 8px;
   --space-sm: 14px;
@@ -67,6 +73,12 @@ body {
   background: var(--canvas);
   font-size: 16px;
   line-height: 1.6;
+}
+
+/* Tight display tracking also shrinks the gaps between words. Give that space back so
+   words stay distinct, which matters most in the narrower fallback faces on phones. */
+:where(h1, h2, h3) {
+  word-spacing: 0.08em;
 }
 
 ::selection {
@@ -112,7 +124,7 @@ a {
   color: var(--paper-strong);
   background: var(--ink-deep);
   font-family: var(--font-label);
-  font-size: 0.75rem;
+  font-size: var(--text-label);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -124,32 +136,39 @@ a {
   transform: translateY(0);
 }
 
+/* Scroll reveals run as an animation rather than a transition, so they never
+   override an element's own hover transitions. */
 html[data-motion="ready"] [data-reveal] {
+  --reveal-from: translateY(var(--motion-distance));
   opacity: 0;
-  transform: translateY(var(--motion-distance));
-  transition:
-    opacity var(--motion-base) var(--ease-out),
-    transform var(--motion-base) var(--ease-out);
-  transition-delay: var(--reveal-delay, 0ms);
+  transform: var(--reveal-from);
   will-change: opacity, transform;
 }
 
 html[data-motion="ready"] [data-reveal="slide"] {
-  transform: translateX(calc(var(--motion-distance) * -1));
+  --reveal-from: translateX(calc(var(--motion-distance) * -1));
 }
 
 html[data-motion="ready"] [data-reveal="scale"] {
-  transform: scale(0.975);
+  --reveal-from: scale(0.975);
 }
 
 html[data-motion="ready"] [data-reveal="footer"] {
-  transform: translateY(calc(var(--motion-distance) * 0.65));
+  --reveal-from: translateY(calc(var(--motion-distance) * 0.65));
 }
 
 html[data-motion="ready"] [data-reveal].is-visible {
   opacity: 1;
   transform: none;
+  animation: reveal-in var(--motion-base) var(--ease-out) var(--reveal-delay, 0ms) backwards;
   will-change: auto;
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: var(--reveal-from);
+  }
 }
 
 [data-reveal-delay="1"] { --reveal-delay: var(--motion-stagger); }
@@ -184,7 +203,7 @@ html[data-motion="ready"] [data-reveal].is-visible {
   html[data-motion="ready"] [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
-    transition: none !important;
+    animation: none !important;
     will-change: auto;
   }
 

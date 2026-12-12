@@ -10,6 +10,9 @@ const parentOrganization = ecosystem[0];
 const operatingOrganizations = ecosystem.slice(1);
 const founder = leaders.find((leader) => leader.name === "D. Steele");
 const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll(" ", "-")}`;
+const tickerWords = ["Software", "Tools", "Research", "Experiments"];
+// Two identical halves so the track can loop seamlessly at -50%.
+const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
 ---
 
 <BaseLayout
@@ -42,7 +45,11 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
         </div>
       </div>
       <div class="hero-ticker" aria-hidden="true">
-        <span>Software</span><b>◆</b><span>Tools</span><b>◆</b><span>Research</span><b>◆</b><span>Experiments</span>
+        <div class="ticker-track">
+          {tickerItems.map((word) => (
+            <span>{word}<b></b></span>
+          ))}
+        </div>
       </div>
     </section>
 
@@ -85,8 +92,8 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
       <div class="release-list">
         {
           supportingReleases.map((project, index) => (
-            <article id={toProjectId(project.name)} class={`release ${project.tone}`}>
-              <div class="release-art" aria-hidden="true">
+            <article id={toProjectId(project.name)} class={`release ${project.tone}`} data-reveal>
+              <div class="release-art" style={`--art-turn: ${index * 17}deg`} aria-hidden="true">
                 <span class="art-shape a"></span>
                 <span class="art-shape b"></span>
                 <span class="art-shape c"></span>
@@ -154,7 +161,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
         </div>
       </div>
 
-      <div class="divisions">
+      <div class="divisions" data-reveal="scale">
         {
           operatingOrganizations.map((item, index) => (
             <a class={`division-card division-card-${index + 1}`} href={`/org/${item.slug}/`}>
@@ -224,8 +231,8 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .open-source-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
   .open-source-links > a { display: grid; align-content: start; gap: var(--space-sm); padding: var(--space-md); border-bottom: 1px solid var(--line); }
   .open-source-links > a + a { border-left: 1px solid var(--line); }
-  .open-source-links > a > span { font-family: var(--font-label); font-size: 0.7rem; color: var(--ink-soft); }
-  .open-source-links strong { display: flex; justify-content: space-between; gap: var(--space-sm); font-family: var(--font-display); font-size: 1.7rem; letter-spacing: -0.05em; }
+  .open-source-links > a > span { font-family: var(--font-label); font-size: var(--text-label); color: var(--ink-soft); }
+  .open-source-links strong { display: flex; justify-content: space-between; gap: var(--space-sm); font-family: var(--font-display); font-weight: 900; font-size: 1.7rem; letter-spacing: -0.05em; }
   .open-source-links strong span { color: var(--accent-dark); }
   .open-source-links small { font-size: 0.95rem; }
   .open-source-preview a:hover, .open-source-preview a:focus-visible { color: var(--accent-dark); }
@@ -249,7 +256,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .person-copy > strong,
   .founder-note {
     font-family: var(--font-label);
-    font-size: 0.72rem;
+    font-size: var(--text-label);
     font-weight: 800;
     letter-spacing: 0.065em;
     text-transform: uppercase;
@@ -260,16 +267,22 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
     background: var(--ink-deep);
   }
 
+  /* Blocks that carry their own gutter padding span --max; blocks inside a
+     padded section span --content, so every left edge lands on the same line. */
   .hero-inner,
+  .research-note {
+    width: min(100%, var(--max));
+    margin-inline: auto;
+  }
+
   .section-heading,
   .spotlight,
   .release-list,
   .catalog-link,
   .family-intro,
   .divisions,
-  .research-note,
   .people-list {
-    width: min(100%, var(--max));
+    width: min(100%, var(--content));
     margin-inline: auto;
   }
 
@@ -285,7 +298,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .hero h1 {
     max-width: 1220px;
     margin-bottom: clamp(32px, 4vw, 48px);
-    font-family: var(--font-display);
+    font-family: var(--font-display); font-weight: 900;
     font-size: var(--text-hero);
     letter-spacing: -0.075em;
     line-height: 0.86;
@@ -334,7 +347,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
     padding: 13px 17px;
     border: 1px solid rgba(255, 253, 247, 0.46);
     font-family: var(--font-label);
-    font-size: 0.72rem;
+    font-size: var(--text-label);
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -348,21 +361,35 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .action:hover span, .action:focus-visible span { transform: translateY(3px); }
 
   .hero-ticker {
-    display: flex;
-    gap: clamp(18px, 4vw, 64px);
-    justify-content: space-around;
-    padding: 17px var(--gutter);
+    padding-block: 17px;
     overflow: hidden;
     color: var(--ink-deep);
     background: var(--accent);
-    font-family: var(--font-display);
+    font-family: var(--font-display); font-weight: 900;
     font-size: clamp(1rem, 2.2vw, 1.8rem);
     letter-spacing: -0.04em;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
-  .hero-ticker b { font-size: 0.55em; }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker 70s linear infinite;
+  }
+
+  .hero-ticker:hover .ticker-track { animation-play-state: paused; }
+  .ticker-track span { display: inline-flex; align-items: center; }
+  /* Drawn diamond: the ◆ glyph is missing from the display face and falls back unevenly. */
+  .ticker-track b { width: 0.34em; height: 0.34em; margin-inline: clamp(22px, 3.2vw, 52px); background: currentColor; transform: rotate(45deg); }
+
+  @keyframes ticker {
+    to { transform: translateX(-50%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; }
+  }
 
   .releases { padding: var(--section-space) var(--gutter); }
 
@@ -380,7 +407,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .family-intro h2 {
     max-width: 900px;
     margin: 0;
-    font-family: var(--font-display);
+    font-family: var(--font-display); font-weight: 900;
     font-size: var(--text-section);
     letter-spacing: -0.07em;
     line-height: 0.86;
@@ -419,7 +446,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .spotlight-art strong,
   .release-art strong {
     z-index: 2;
-    font-family: var(--font-display);
+    font-family: var(--font-display); font-weight: 900;
     font-size: clamp(10rem, 26vw, 25rem);
     letter-spacing: -0.12em;
     line-height: 0.75;
@@ -477,10 +504,10 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .release-copy h3 {
     margin: 0;
     overflow-wrap: anywhere;
-    font-family: var(--font-display);
+    font-family: var(--font-display); font-weight: 900;
     font-size: var(--text-feature);
-    letter-spacing: -0.085em;
-    line-height: 0.8;
+    letter-spacing: -0.07em;
+    line-height: 0.84;
   }
 
   .release-kicker {
@@ -497,6 +524,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .release-actions a {
     display: inline-flex;
     align-items: center;
+    gap: 8px;
     min-height: 44px;
     padding: 9px 13px;
     border: 1px solid var(--line-strong);
@@ -512,7 +540,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
 
   .release {
     grid-template-columns: minmax(280px, 0.7fr) minmax(360px, 1.3fr);
-    min-height: 360px;
+    min-height: 320px;
     border-width: 0 0 1px;
   }
 
@@ -524,32 +552,31 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .release.trove .release-art { background: var(--trove); }
   .release.kyn .release-art { background: var(--kyn); }
   .release.waves .release-art { background: var(--waves); }
-  .release-art strong { font-size: clamp(9rem, 20vw, 18rem); }
+  .release-art strong { font-size: clamp(8rem, 17vw, 15rem); }
 
-  .art-shape { position: absolute; border: 2px solid var(--ink-deep); transition: transform var(--motion-slow) var(--ease-out); }
-  .trove .art-shape.a { width: 62%; height: 38%; transform: rotate(8deg); }
-  .trove .art-shape.b { width: 48%; height: 58%; transform: rotate(-13deg); }
-  .trove .art-shape.c { width: 28%; height: 75%; transform: rotate(20deg); }
+  .art-shape { --turn: var(--art-turn, 0deg); position: absolute; border: 2px solid var(--ink-deep); transition: transform var(--motion-slow) var(--ease-out); }
+  .trove .art-shape.a { width: 62%; height: 38%; transform: rotate(calc(var(--turn) + 8deg)); }
+  .trove .art-shape.b { width: 48%; height: 58%; transform: rotate(calc(var(--turn) - 13deg)); }
+  .trove .art-shape.c { width: 28%; height: 75%; transform: rotate(calc(var(--turn) + 20deg)); }
   .kyn .art-shape { width: 62%; height: 2px; background: var(--ink-deep); transform-origin: center; }
-  .kyn .art-shape.a { transform: rotate(0deg); }
-  .kyn .art-shape.b { transform: rotate(60deg); }
-  .kyn .art-shape.c { transform: rotate(120deg); }
+  .kyn .art-shape.a { transform: rotate(var(--turn)); }
+  .kyn .art-shape.b { transform: rotate(calc(var(--turn) + 60deg)); }
+  .kyn .art-shape.c { transform: rotate(calc(var(--turn) + 120deg)); }
   .waves .art-shape { width: 70%; aspect-ratio: 1; border-radius: 50%; border-width: 2px; }
-  .waves .art-shape.a { transform: translateX(-40%); }
+  .waves .art-shape.a { transform: rotate(var(--turn)) translateX(-40%); }
   .waves .art-shape.b { transform: scale(0.68); }
-  .waves .art-shape.c { transform: translateX(40%) scale(0.45); }
-  .release.trove:hover .art-shape.a { transform: rotate(12deg) translateY(-3px); }
-  .release.trove:hover .art-shape.b { transform: rotate(-17deg) translateX(-3px); }
-  .release.trove:hover .art-shape.c { transform: rotate(24deg) translateX(3px); }
-  .release.kyn:hover .art-shape.a { transform: rotate(5deg); }
-  .release.kyn:hover .art-shape.b { transform: rotate(65deg); }
-  .release.kyn:hover .art-shape.c { transform: rotate(125deg); }
-  .release.waves:hover .art-shape.a { transform: translateX(-36%); }
+  .waves .art-shape.c { transform: rotate(var(--turn)) translateX(40%) scale(0.45); }
+  .release.trove:hover .art-shape.a { transform: rotate(calc(var(--turn) + 12deg)) translateY(-3px); }
+  .release.trove:hover .art-shape.b { transform: rotate(calc(var(--turn) - 17deg)) translateX(-3px); }
+  .release.trove:hover .art-shape.c { transform: rotate(calc(var(--turn) + 24deg)) translateX(3px); }
+  .release.kyn:hover .art-shape.a { transform: rotate(calc(var(--turn) + 5deg)); }
+  .release.kyn:hover .art-shape.b { transform: rotate(calc(var(--turn) + 65deg)); }
+  .release.kyn:hover .art-shape.c { transform: rotate(calc(var(--turn) + 125deg)); }
+  .release.waves:hover .art-shape.a { transform: rotate(var(--turn)) translateX(-36%); }
   .release.waves:hover .art-shape.b { transform: scale(0.73); }
-  .release.waves:hover .art-shape.c { transform: translateX(36%) scale(0.49); }
+  .release.waves:hover .art-shape.c { transform: rotate(var(--turn)) translateX(36%) scale(0.49); }
 
-  .release-copy h3 { font-size: var(--text-feature); }
-  .release-copy .division { margin-top: clamp(24px, 3vw, 34px); }
+  .release-copy h3 { font-size: var(--text-card); line-height: 0.88; }
 
   .catalog-link {
     display: flex;
@@ -560,7 +587,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   }
 
   .catalog-link p { margin: 0; color: var(--ink-soft); }
-  .catalog-link p span { margin-right: 7px; color: var(--accent); font-family: var(--font-display); font-size: 1.9rem; }
+  .catalog-link p span { margin-right: 7px; color: var(--accent); font-family: var(--font-display); font-weight: 900; font-size: 1.9rem; }
   .catalog-link a { display: inline-flex; gap: 30px; align-items: center; min-height: 48px; border-bottom: 2px solid var(--ink-deep); transition: color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard); }
   .catalog-link a:hover, .catalog-link a:focus-visible { color: var(--accent-dark); border-color: var(--accent); }
   .catalog-link a span, .family-note a span { transition: transform var(--motion-fast) var(--ease-out); }
@@ -573,7 +600,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .family-note { padding-top: var(--space-lg); border-top: 1px solid rgba(255,255,255,0.28); }
   .family-note p { color: rgba(255,255,255,0.68); font-family: var(--font-editorial); font-size: 1.16rem; }
   .family-note strong { color: var(--paper-strong); }
-  .family-note a { display: inline-flex; justify-content: space-between; gap: 24px; min-height: 44px; color: var(--trove); font-family: var(--font-label); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+  .family-note a { display: inline-flex; justify-content: space-between; gap: 24px; min-height: 44px; color: var(--trove); font-family: var(--font-label); font-size: var(--text-label); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
 
   .divisions { display: grid; margin-top: clamp(42px, 6vw, 68px); border-top: 1px solid rgba(255,255,255,0.45); }
   .division-card {
@@ -586,10 +613,10 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
     border-bottom: 1px solid rgba(255,255,255,0.45);
     transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard);
   }
-  .division-card > span, .division-card > p, .division-card > strong { font-family: var(--font-label); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+  .division-card > span, .division-card > p, .division-card > strong { font-family: var(--font-label); font-size: var(--text-label); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
   .division-card > span { color: var(--paper-strong); }
   .division-card > p { margin: 0; color: rgba(255,255,255,0.58); }
-  .division-card h3 { margin: 0; font-family: var(--font-display); font-size: clamp(2rem, 2.8vw, 3.25rem); letter-spacing: -0.07em; line-height: 0.88; overflow-wrap: anywhere; }
+  .division-card h3 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(2rem, 2.8vw, 3.25rem); letter-spacing: -0.07em; line-height: 0.88; overflow-wrap: anywhere; }
   .division-card small { color: rgba(255,255,255,0.65); font-size: 0.86rem; }
   .division-card > strong { display: flex; justify-content: space-between; gap: 18px; margin: 0; padding-bottom: 7px; border-bottom: 1px solid currentColor; }
   .division-card > strong b { transition: transform var(--motion-fast) var(--ease-out); }
@@ -605,18 +632,18 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   .note-label p { margin: 0; }
   .research-note .studio-note-copy { max-width: 1060px; margin: clamp(36px, 5vw, 64px) 0 var(--space-lg); font-family: var(--font-editorial); font-size: var(--text-quote); letter-spacing: -0.04em; line-height: 1.04; }
 
-  .people { padding: var(--section-space) var(--gutter); color: var(--paper-strong); background: #142430; }
+  .people { padding: var(--section-space) var(--gutter); color: var(--paper-strong); background: var(--ink-mid); }
   .section-heading.light .eyebrow { color: var(--kyn); }
   .section-heading.light > p { color: rgba(255,255,255,0.62); }
   .people-list { display: grid; gap: 1px; background: rgba(255,255,255,0.28); border: 1px solid rgba(255,255,255,0.28); }
-  .person { display: grid; grid-template-columns: minmax(190px, 260px) minmax(0, 1fr); background: #142430; }
+  .person { display: grid; grid-template-columns: minmax(190px, 260px) minmax(0, 1fr); background: var(--ink-mid); }
   .portrait { position: relative; padding: clamp(20px, 3vw, 36px); border-right: 1px solid rgba(255,255,255,0.28); overflow: hidden; }
-  .portrait > span { position: absolute; z-index: 2; top: 14px; left: 14px; padding: 7px 9px; color: var(--ink-deep); background: var(--kyn); font-family: var(--font-label); font-size: 0.7rem; font-weight: 900; }
+  .portrait > span { position: absolute; z-index: 2; top: 14px; left: 14px; padding: 7px 9px; color: var(--ink-deep); background: var(--kyn); font-family: var(--font-label); font-size: var(--text-label); font-weight: 900; }
   .portrait img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--paper); transition: transform var(--motion-slow) var(--ease-out); }
   .person:hover .portrait img { transform: scale(1.025); }
   .person-copy { display: flex; flex-direction: column; justify-content: center; padding: clamp(26px, 3vw, 46px); }
   .person-copy > p { margin-bottom: 12px; color: var(--kyn); }
-  .person-copy h3 { margin: 0 0 16px; font-family: var(--font-display); font-size: var(--text-card); letter-spacing: -0.075em; line-height: 0.86; }
+  .person-copy h3 { margin: 0 0 16px; font-family: var(--font-display); font-weight: 900; font-size: var(--text-card); letter-spacing: -0.075em; line-height: 0.86; }
   .person-copy > strong { margin-bottom: var(--space-lg); color: rgba(255,255,255,0.62); }
   .person-copy > span { max-width: 790px; color: rgba(255,255,255,0.68); }
 
@@ -659,7 +686,6 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
     .founder-note { margin-top: 14px; }
     .hero-actions { display: grid; }
     .action { width: 100%; }
-    .hero-ticker { justify-content: flex-start; }
     .releases { padding-top: 48px; padding-bottom: 48px; }
     .section-heading { gap: 20px; margin-bottom: 30px; }
     .section-heading > p { font-size: 1rem; }

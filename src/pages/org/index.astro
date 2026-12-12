@@ -52,7 +52,7 @@ const orgCards = ecosystem.map((org, index) => {
       <div class="organization-list">
         {
           orgCards.map((org, index) => (
-            <a class={`organization org-${index}`} href={`/org/${org.slug}/`}>
+            <a class={`organization org-${index}`} href={`/org/${org.slug}/`} data-reveal>
               <div class="org-number"><span>{org.number}</span><small>{org.role}</small></div>
               <div class="org-name">
                 <p>{org.name.slice(0, 1)}</p>
@@ -83,43 +83,44 @@ const orgCards = ecosystem.map((org, index) => {
   dt,
   .org-arrow {
     font-family: var(--font-label);
-    font-size: 0.7rem;
+    font-size: var(--text-label);
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
   .directory-hero { color: var(--paper-strong); background: var(--ink-deep); }
-  .hero-inner, .directory-heading, .organization-list { width: min(100%, var(--max)); margin-inline: auto; }
+  .hero-inner { width: min(100%, var(--max)); margin-inline: auto; }
+  .directory-heading, .organization-list { width: min(100%, var(--content)); margin-inline: auto; }
   .hero-inner { padding: clamp(52px, 7vw, 92px) var(--gutter) clamp(58px, 7vw, 98px); }
   .back-link { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; margin-bottom: clamp(34px, 5vw, 62px); color: var(--reef); transition: color var(--motion-fast) var(--ease-standard); }
   .back-link:hover, .back-link:focus-visible { color: var(--accent); }
   .back-link span { transition: transform var(--motion-fast) var(--ease-out); }
   .back-link:hover span, .back-link:focus-visible span { transform: translateX(-4px); }
   .eyebrow { margin-bottom: var(--space-md); color: var(--accent); }
-  h1 { max-width: 1120px; margin-bottom: clamp(36px, 5vw, 58px); font-family: var(--font-display); font-size: var(--text-page); letter-spacing: -0.08em; line-height: 0.86; }
+  h1 { max-width: 1120px; margin-bottom: clamp(36px, 5vw, 58px); font-family: var(--font-display); font-weight: 900; font-size: var(--text-page); letter-spacing: -0.08em; line-height: 0.86; }
   .hero-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; padding-top: var(--space-lg); border-top: 1px solid rgba(255,255,255,0.3); }
   .hero-note p { max-width: 760px; margin: 0; color: rgba(255,255,255,0.7); font-family: var(--font-editorial); font-size: clamp(1.12rem, 2vw, 1.5rem); }
   .hero-note span { color: var(--trove); }
 
   .directory { padding: var(--section-space) var(--gutter); }
   .directory-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.5fr); gap: clamp(40px, 8vw, 110px); align-items: end; margin-bottom: var(--space-xl); }
-  .directory-heading h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-section); letter-spacing: -0.07em; line-height: 0.88; }
+  .directory-heading h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: var(--text-section); letter-spacing: -0.07em; line-height: 0.88; }
   .directory-heading > p { margin: 0; color: var(--ink-soft); font-family: var(--font-editorial); font-size: 1.1rem; }
 
   .organization-list { border-top: 1px solid var(--line-strong); }
-  .organization { position: relative; display: grid; grid-template-columns: 100px minmax(260px, 1fr) minmax(280px, 1fr) 125px; gap: clamp(20px, 3vw, 48px); align-items: center; min-height: 210px; padding: clamp(24px, 3vw, 38px) 64px clamp(24px, 3vw, 38px) 16px; border-bottom: 1px solid var(--line-strong); transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+  .organization { position: relative; display: grid; grid-template-columns: 100px minmax(260px, 1.2fr) minmax(260px, 0.8fr) 125px; gap: clamp(20px, 3vw, 48px); align-items: center; min-height: 210px; padding: clamp(24px, 3vw, 38px) 64px clamp(24px, 3vw, 38px) 16px; border-bottom: 1px solid var(--line-strong); transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
   .organization > * { min-width: 0; }
   .org-number { display: grid; align-self: start; gap: 6px; color: var(--ink-soft); }
-  .org-number span { color: var(--accent-dark); font-family: var(--font-display); font-size: 2rem; letter-spacing: -0.05em; }
+  .org-number span { color: var(--accent-dark); font-family: var(--font-display); font-weight: 900; font-size: 2rem; letter-spacing: -0.05em; }
   .org-name { position: relative; min-height: 120px; display: flex; align-items: center; }
-  .org-name > p { position: absolute; z-index: 0; margin: 0; color: var(--reef); font-family: var(--font-display); font-size: 8rem; line-height: 0.7; opacity: 0.55; transition: transform var(--motion-slow) var(--ease-out); }
-  .org-name h3 { position: relative; z-index: 1; margin: 0; font-family: var(--font-display); font-size: clamp(2.125rem, 4.2vw, 3.75rem); letter-spacing: -0.075em; line-height: 0.86; overflow-wrap: anywhere; }
+  .org-name > p { position: absolute; z-index: 0; margin: 0; color: var(--reef); font-family: var(--font-display); font-weight: 900; font-size: 8rem; line-height: 0.7; opacity: 0.55; transition: transform var(--motion-slow) var(--ease-out); }
+  .org-name h3 { position: relative; z-index: 1; margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(2.125rem, 3.8vw, 3.5rem); letter-spacing: -0.075em; line-height: 0.86; overflow-wrap: anywhere; }
   .org-description { margin: 0; color: var(--ink-soft); }
   .organization dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 0; }
   .organization dl div { padding-left: 12px; border-left: 1px solid var(--line); }
   dt { color: var(--ink-soft); }
-  dd { margin: 4px 0 0; font-family: var(--font-display); font-size: 2rem; line-height: 1; }
+  dd { margin: 4px 0 0; font-family: var(--font-display); font-weight: 900; font-size: 2rem; line-height: 1; }
   .org-arrow { position: absolute; right: 20px; top: 50%; font-size: 1.4rem; transform: translateY(-50%); transition: transform var(--motion-fast) var(--ease-out); }
   .organization:hover, .organization:focus-visible { color: var(--paper-strong); background: var(--ink-deep); }
   .organization:hover .org-description, .organization:focus-visible .org-description, .organization:hover .org-number, .organization:focus-visible .org-number, .organization:hover dt, .organization:focus-visible dt { color: rgba(255,255,255,0.66); }
