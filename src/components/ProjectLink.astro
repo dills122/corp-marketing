@@ -1,0 +1,13 @@
+---
+interface Props {
+  href: string;
+  label: string;
+}
+
+const { href, label, ...attributes } = Astro.props;
+const external = href.startsWith("https://");
+---
+
+<a {...attributes} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+  {label} <span aria-hidden="true">{external ? "↗" : "→"}</span>
+</a>

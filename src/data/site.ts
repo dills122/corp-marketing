@@ -1,3 +1,5 @@
+import { games } from "./games";
+
 export const ecosystem = [
   {
     name: "Lady International",
@@ -13,9 +15,9 @@ export const ecosystem = [
     slug: "shwimp-studios",
     role: "Products",
     description:
-      "Bookmark tools, web applications, and game experiments.",
+      "Browser games, football history and tools for the web.",
     overview:
-      "Shwimp Studios is where the apps and games live. That includes bookmark cleanup, a browser for the early mobile web, and a digital adaptation of Campaign for North Africa.",
+      "Shwimp Studios makes games and web apps. You can take a shift at Shwimp’s bakery, trace a football club’s history or see how a website looked on an early mobile phone.",
   },
   {
     name: "Shrimpworks",
@@ -24,7 +26,7 @@ export const ecosystem = [
     description:
       "Developer tools, AI coding workflows, libraries, and infrastructure.",
     overview:
-      "Shrimpworks houses the developer tools and libraries. Kyn checks for missing file changes; Independent Reviewer is an experiment with AI models. Other projects deal with forms, dependencies, and hosting.",
+      "Shrimpworks builds developer tools and libraries. Try out interface designs in Playroom, save disk space across Git worktrees with Tadpole or catch missing changes in a review with Kyn.",
   },
   {
     name: "Wimpy Productions",
@@ -33,7 +35,7 @@ export const ecosystem = [
     description:
       "Documentation, blogs, datasets, and project publishing.",
     overview:
-      "Wimpy Productions covers the writing and published data, including this website, engineering notes, and football datasets.",
+      "Wimpy Productions publishes the studio catalog, Dylan’s engineering notes and the historical league tables behind Footy Stats.",
   },
   {
     name: "Noodle Ventures",
@@ -42,17 +44,32 @@ export const ecosystem = [
     description:
       "Market software, trading simulations, and finance-related research.",
     overview:
-      "Noodle Ventures is home to Reef. The work here looks at how markets handle orders and trades, with older experiments in financial data kept in the archive.",
+      "Noodle Ventures is home to Reef, a simulated stock exchange where you can follow an order from submission through a trade and replay the same session.",
   },
 ];
 
 export const projects = [
   {
+    name: "Tadpole",
+    division: "Shrimpworks",
+    kicker: "More Git worktrees on the same Mac",
+    summary:
+      "Tadpole uses APFS clones so worktrees share disk space until you edit a file. It’s handy when several coding agents each need their own checkout. The early alpha runs on Apple silicon Macs and leaves dependencies and build output separate.",
+    status: "Early alpha",
+    tone: "kyn",
+    phase: "current",
+    featured: true,
+    links: [
+      { label: "GitHub", href: "https://github.com/dills122/tadpole" },
+      { label: "Releases", href: "https://github.com/dills122/tadpole/releases" },
+    ],
+  },
+  {
     name: "Reef",
     division: "Noodle Ventures",
     kicker: "A stock market you can replay",
     summary:
-      "Reef simulates stock orders and trades, so you can replay a run and study what happened. There’s also an invite-only Bot Arena for testing trading bots against the simulator.",
+      "Place an order, change it or cancel it, then replay the session to see exactly which trades went through and why. Reef simulates the exchange and keeps a record of every step. Its Bot Arena is invite-only.",
     status: "Prototype",
     tone: "reef",
     phase: "current",
@@ -61,15 +78,95 @@ export const projects = [
       { label: "Project site", href: "https://dills122.github.io/reef/" },
       { label: "GitHub", href: "https://github.com/dills122/reef" },
       { label: "Bot Arena", href: "https://reef-arena-admin.shrimpworks.dev/" },
+      { label: "Reef Records", href: "https://github.com/dills122/reef-records" },
+    ],
+  },
+  {
+    name: "Playroom",
+    division: "Shrimpworks",
+    kicker: "Build a web interface that feels like a classroom CD-ROM",
+    summary:
+      "Try out illustrated buttons and switches in the live workshop, pick a palette and copy the HTML and CSS. Install playroom-theme from npm for Tailwind CSS 4 or use the standalone stylesheet.",
+    status: "Released",
+    tone: "waves",
+    phase: "current",
+    featured: true,
+    links: [
+      { label: "Open workshop", href: "https://dills122.github.io/playroom/" },
+      { label: "Demo gallery", href: "https://dills122.github.io/playroom/gallery/" },
+      { label: "Install guide", href: "https://dills122.github.io/playroom/#setup" },
+      { label: "GitHub", href: "https://github.com/dills122/playroom" },
+    ],
+  },
+  {
+    name: "Holiday Game Jam",
+    division: "Shwimp Studios",
+    kicker: "Shwimp picked up a few holiday shifts",
+    summary:
+      "Drive a sleigh full of cats, fix a faulty confetti cannon or help Shwimp replace the Christmas dinner she ate. Alongside six games starring Shwimp, you’ll find a rhythm shooter and a trip back to the school computer lab in 2004.",
+    status: "Playable",
+    tone: "trove",
+    phase: "current",
+    featured: true,
+    cover: "/games/shwimp-valley.webp",
+    links: [{ label: `Browse all ${games.length} games`, href: "/games/" }],
+  },
+  {
+    name: "Session Chat",
+    division: "Shrimpworks",
+    kicker: "A shared protocol for temporary conversations",
+    summary:
+      "Session Chat explores how two people could use different apps and delivery services for one encrypted conversation. An experimental terminal client lets you try invitations and messaging between two computers. Use test data only.",
+    status: "Research",
+    tone: "kyn",
+    phase: "current",
+    featured: true,
+    links: [
+      { label: "Project site", href: "https://dills122.github.io/session-chat/" },
+      { label: "Terminal test", href: "https://github.com/dills122/session-chat/releases/tag/v0.1.0-rc.10" },
+      { label: "GitHub", href: "https://github.com/dills122/session-chat" },
+    ],
+  },
+  {
+    name: "Footy Stats",
+    division: "Shwimp Studios",
+    kicker: "Follow a club up and down the English leagues",
+    summary:
+      "Look up a season’s final table, trace a club’s promotions and relegations, or compare two rivals over the years. Share a link to the exact teams and season you picked.",
+    status: "Public site",
+    tone: "trove",
+    phase: "current",
+    featured: true,
+    links: [
+      { label: "Website", href: "https://footy.dsteele.dev/" },
+      { label: "Compare rivals", href: "https://footy.dsteele.dev/rivalries/" },
+      { label: "Footy Data Kit", href: "https://github.com/dills122/footy-data-kit" },
+      { label: "GitHub", href: "https://github.com/dills122/footy-stats" },
+    ],
+  },
+  {
+    name: "Footy Data Kit",
+    division: "Wimpy Productions",
+    kicker: "The league tables behind Footy Stats",
+    summary:
+      "Download English league tables as JSON or use the kit to collect and check results from Wikipedia season by season. The club records track name changes, mergers and successor teams.",
+    status: "Released",
+    tone: "trove",
+    phase: "current",
+    featured: true,
+    links: [
+      { label: "Download datasets", href: "https://github.com/dills122/footy-data-kit/releases" },
+      { label: "Footy Stats", href: "https://footy.dsteele.dev/" },
+      { label: "GitHub", href: "https://github.com/dills122/footy-data-kit" },
     ],
   },
   {
     name: "Capsule",
     division: "Shrimpworks",
-    kicker: "Approve what an AI agent runs",
+    kicker: "Review a coding agent’s plan before it runs",
     summary:
-      "The idea behind Capsule is to review an AI agent’s proposed actions, then run approved code in a disposable environment on macOS. Those controls are still being built. Capsule cannot launch the environments yet and does not currently isolate code safely.",
-    status: "Early development",
+      "Capsule’s internal alpha lets you rehearse a proposed JavaScript task offline with sample data. Approval and execution in a disposable environment on a Mac are still in development. Don’t use Capsule to isolate untrusted code.",
+    status: "Internal alpha",
     tone: "kyn",
     phase: "current",
     featured: true,
@@ -89,25 +186,38 @@ export const projects = [
   {
     name: "Sandtable",
     division: "Shwimp Studios",
-    kicker: "Bringing Campaign for North Africa to the screen",
+    kicker: "Two commanders, one browser",
     summary:
-      "A digital adaptation of the 1979 board wargame, with the computer handling the rules and paperwork. The rules engine, saved campaigns, and Maproom interface are in development. The first playable version is planned as a six-turn scenario for two people sharing a computer.",
-    status: "Early development",
+      "An unofficial adaptation of the 1979 wargame The Campaign for North Africa. The local preview pits two players against each other for three turns in Race to the Wells, an original scenario. The live map and results screen are still in progress.",
+    status: "Technical preview",
     tone: "waves",
     phase: "current",
     featured: true,
-    links: [{ label: "GitHub", href: "https://github.com/dills122/sandtable" }],
+    links: [
+      { label: "GitHub", href: "https://github.com/dills122/sandtable" },
+      { label: "Run locally", href: "https://github.com/dills122/sandtable#technical-preview" },
+    ],
+  },
+  {
+    name: "Sportsball 9000",
+    division: "Shwimp Studios",
+    kicker: "Five a side, 90 seconds on the clock",
+    summary:
+      "Pass, shoot or knock the ball loose in a browser arena. Take on the computer, watch two teams play each other or invite a friend with a room code. Run the game locally with a desktop keyboard and a Chromium browser.",
+    status: "Source available",
+    tone: "waves",
+    phase: "current",
+    links: [{ label: "GitHub", href: "https://github.com/Shrimpworks/sportsball-9000" }],
   },
   {
     name: "Independent Reviewer",
     division: "Shrimpworks",
-    kicker: "Working directly with models",
+    kicker: "A second opinion on a code change",
     summary:
-      "This started as a code-review tool and became an experiment in building harnesses around AI models: providing context, running reviews, and checking the results. A model reads the changes before it sees the author’s explanation. The reports record its findings, the evidence behind them, and the cost of the run. The pre-release code is available on GitHub.",
+      "A command-line experiment in how models review code. One model reads the changes before it sees the author’s explanation. A fresh review challenges the findings, and the report records the evidence and cost.",
     status: "Research",
     tone: "kyn",
     phase: "current",
-    featured: true,
     links: [{ label: "GitHub", href: "https://github.com/dills122/independent-reviewer" }],
   },
   {
@@ -129,7 +239,7 @@ export const projects = [
     division: "Shrimpworks",
     kicker: "Catch the files you forgot to update",
     summary:
-      "Changed the code but forgot its tests or docs? Kyn checks rules you write in YAML to catch missing companion changes, either locally or in automated checks. Installable releases are available. A more usable v3 config schema is planned soon, though there’s no firm date yet.",
+      "Changed an API handler but forgot its test? Kyn checks related files against rules you write in YAML, locally or in CI. Release 0.2.0 requires version 3 configs. The upgrade guide walks through the switch.",
     status: "Released",
     tone: "kyn",
     phase: "current",
@@ -137,7 +247,8 @@ export const projects = [
     links: [
       { label: "GitHub", href: "https://github.com/dills122/kyn" },
       { label: "Website", href: "https://dills122.github.io/kyn/" },
-      { label: "WinGet package", href: "https://github.com/microsoft/winget-pkgs/tree/master/manifests/d/DylanSteele/Kyn/0.1.3" },
+      { label: "Upgrade guide", href: "https://dills122.github.io/kyn/upgrade/" },
+      { label: "WinGet package", href: "https://github.com/microsoft/winget-pkgs/tree/master/manifests/d/DylanSteele/Kyn" },
     ],
   },
   {
@@ -145,15 +256,29 @@ export const projects = [
     division: "Shwimp Studios",
     kicker: "Browse the early mobile web",
     summary:
-      "Waves is a desktop browser project for the WAP and WML sites that early mobile phones used. The web simulator already runs the page-rendering engine. Desktop downloads and full support for the original protocols are still in development.",
-    status: "Early development",
+      "Waves is the desktop browser in WAP Labs. Its web simulator lets you step through the cards that made up a page on an early mobile phone. The project also includes a WAP gateway and a test lab. Desktop builds still require a source checkout.",
+    status: "Pre-alpha",
     tone: "waves",
     phase: "current",
-    featured: true,
     links: [
       { label: "GitHub", href: "https://github.com/dills122/wap-labs" },
       { label: "Project site", href: "https://dills122.github.io/wap-labs/" },
       { label: "Try the simulator", href: "https://dills122.github.io/wap-labs/simulator/" },
+      { label: "Project Atlas", href: "https://dills122.github.io/wap-labs/atlas/" },
+    ],
+  },
+  {
+    name: "wtls-lab",
+    division: "Shrimpworks",
+    kicker: "How early mobile browsers talked to gateways",
+    summary:
+      "A Rust research tool for studying Wireless Transport Layer Security, the protocol used by early WAP devices. It displays a timeline of recorded exchanges so you can compare them with the behavior of period browsers in an isolated lab.",
+    status: "Research",
+    tone: "waves",
+    phase: "current",
+    links: [
+      { label: "Project site", href: "https://dills122.github.io/wtls-lab/" },
+      { label: "GitHub", href: "https://github.com/dills122/wtls-lab" },
     ],
   },
   {
@@ -161,7 +286,7 @@ export const projects = [
     division: "Shrimpworks",
     kicker: "Check where an Angular component is used",
     summary:
-      "An agent skill for finding uses of Angular components and APIs in Angular and Nx projects. It helps investigate what a migration could affect and points out gaps in the search results. The pilot release reads the code without changing it.",
+      "Before a migration, give a coding agent a component name or selector. This skill traces templates, imports and indirect uses across Angular and Nx projects. It flags gaps in the search and leaves the code alone.",
     status: "Pilot release",
     tone: "kyn",
     phase: "current",
@@ -175,18 +300,21 @@ export const projects = [
     division: "Shrimpworks",
     kicker: "Give coding agents a Formly reference",
     summary:
-      "A small reference service that coding agents can query about the Formly forms library through MCP. Answers come with source citations. So far, it’s a local prototype covering a limited set of library facts; there’s no one-command public install yet.",
-    status: "Prototype",
+      "Coding agents can look up how Angular Formly handles things like validation or hidden fields and cite the sources. The packaged MCP server covers Formly 6.3.12 core and Material. Its default mode runs without a model of its own.",
+    status: "Release candidate",
     tone: "kyn",
     phase: "current",
-    links: [{ label: "GitHub", href: "https://github.com/dills122/ask-formly" }],
+    links: [
+      { label: "GitHub", href: "https://github.com/dills122/ask-formly" },
+      { label: "Release candidate", href: "https://github.com/dills122/ask-formly/releases/tag/v0.1.0-rc.1" },
+    ],
   },
   {
     name: "Formly Contract",
     division: "Shrimpworks",
     kicker: "Describe a form so tools can work with it",
     summary:
-      "Reads selected Angular Formly configurations and describes their fields, rules, states, and how to locate controls. Tests and coding agents can use that information to work with a form. The packages aren’t on npm yet. A production MCP server and automatic browser-test generation are also still to come.",
+      "Turns selected Angular Formly configurations into JSON describing the fields, rules and controls. Test authors and coding agents can inspect a form without loading the app. The packages haven’t shipped on npm.",
     status: "Pre-release",
     tone: "kyn",
     phase: "current",
@@ -200,26 +328,11 @@ export const projects = [
     division: "Shrimpworks",
     kicker: "Look inside a package without running it",
     summary:
-      "An experiment in reading installed packages to see what they contain and which features they expose. The initial work maps package contents and how they’re found. Broader repository analysis is still an idea; there’s no commitment to a release or further development.",
+      "An experiment in tracing which copy of an installed package a project uses and what it exports. Broader repository analysis remains an idea. There’s no commitment to further development or a release.",
     status: "Exploratory",
     tone: "kyn",
     phase: "current",
     links: [{ label: "GitHub", href: "https://github.com/dills122/package-spelunker" }],
-  },
-  {
-    name: "Session Chat",
-    division: "Shrimpworks",
-    kicker: "Trying out temporary, encrypted chats",
-    summary:
-      "Session Chat tests how people could join a temporary conversation and send encrypted messages. The work so far covers invitations, messaging, and recovering encrypted data. You can read the source, but there isn’t a chat app ready to deploy yet.",
-    status: "Research",
-    tone: "kyn",
-    phase: "current",
-    featured: true,
-    links: [
-      { label: "GitHub", href: "https://github.com/dills122/session-chat" },
-      { label: "Project site", href: "https://dills122.github.io/session-chat/" },
-    ],
   },
   {
     name: "TMDb SDK",
@@ -287,14 +400,23 @@ export const projects = [
     division: "Shwimp Studios",
     kicker: "Find that repo you starred",
     summary:
-      "Forage imports your starred GitHub repositories so you can sort them into categories and find them again. It analyzes the collection locally, keeps imported data in your browser, and lets you review and export the results.",
+      "Forage imports your starred GitHub repositories so you can sort them into categories and find them again. It keeps the collection in your browser. You can run the prototype locally and export the results.",
     status: "Prototype",
     tone: "trove",
     phase: "current",
-    links: [
-      { label: "GitHub", href: "https://github.com/dills122/forage" },
-      { label: "Website", href: "https://forage-staging.shrimpworks.dev/" },
-    ],
+    links: [{ label: "GitHub", href: "https://github.com/dills122/forage" }],
+  },
+  {
+    name: "Random Dungeon Creator",
+    division: "Shwimp Studios",
+    kicker: "A dungeon, one room at a time",
+    summary:
+      "This 2017 Python prototype gives each room a random mood and a resident monster. The part that joins the rooms into a dungeon was left unfinished.",
+    status: "Archived",
+    tone: "waves",
+    phase: "past",
+    gameArchive: true,
+    links: [{ label: "View source", href: "https://github.com/dills122/Random-Dungeon-Creator" }],
   },
   {
     name: "Small App Archive",
@@ -312,34 +434,6 @@ export const projects = [
     ],
   },
   {
-    name: "Footy Data Kit",
-    division: "Wimpy Productions",
-    kicker: "Collect historical football data",
-    summary:
-      "Scripts and datasets for collecting English football history from public sources, with tools to organize and browse the results.",
-    status: "Source available",
-    tone: "trove",
-    phase: "current",
-    links: [
-      { label: "GitHub", href: "https://github.com/dills122/footy-data-kit" },
-      { label: "Website", href: "https://footy.dsteele.dev/dashboard" },
-    ],
-  },
-  {
-    name: "Footy Stats",
-    division: "Shwimp Studios",
-    kicker: "Browse historical football statistics",
-    summary:
-      "A public website for exploring English football league statistics and competition records.",
-    status: "Public site",
-    tone: "trove",
-    phase: "current",
-    links: [
-      { label: "GitHub", href: "https://github.com/dills122/footy-stats" },
-      { label: "Website", href: "https://dills122.github.io/footy-stats/" },
-    ],
-  },
-  {
     name: "Backbone Infrastructure",
     division: "Shrimpworks",
     kicker: "How the studio hosts its web apps",
@@ -351,12 +445,34 @@ export const projects = [
     links: [{ label: "GitHub", href: "https://github.com/dills122/backbone-infa" }],
   },
   {
+    name: "Veritas",
+    division: "Shrimpworks",
+    kicker: "One set of instructions for several coding agents",
+    summary:
+      "Veritas turned a shared library of instructions and skills into project files for Codex, Claude Code and Kiro. Teams could preview the changes and check for local edits before syncing.",
+    status: "Archived",
+    tone: "kyn",
+    phase: "past",
+    links: [{ label: "GitHub", href: "https://github.com/dills122/veritas-ai.md" }],
+  },
+  {
+    name: "Capsule Experiments",
+    division: "Shrimpworks",
+    kicker: "Early tests behind Capsule",
+    summary:
+      "An archive of the one-off tests and results that informed Capsule’s design. The active project lives in the separate Capsule repository.",
+    status: "Archived",
+    tone: "kyn",
+    phase: "past",
+    links: [{ label: "GitHub", href: "https://github.com/Shrimpworks/capsule-experiments" }],
+  },
+  {
     name: "Capsule Orchestrator",
     division: "Shrimpworks",
     kicker: "An earlier experiment in scheduled tasks",
     summary:
       "A shelved experiment in scheduling background tasks and controlling what they could execute.",
-    status: "Archived",
+    status: "Shelved",
     tone: "kyn",
     phase: "past",
     links: [{ label: "GitHub", href: "https://github.com/dills122/capsule-orchestrator" }],
@@ -366,7 +482,7 @@ export const projects = [
     division: "Wimpy Productions",
     kicker: "This website",
     summary:
-      "The source for this site, including the project catalog and open-source contribution history.",
+      "The source for this site, including the project catalog, browser games directory and open-source contribution feed.",
     status: "Public site",
     tone: "trove",
     phase: "current",
@@ -408,7 +524,7 @@ export const projects = [
     division: "Shwimp Studios",
     kicker: "Where can you watch Nicolas Cage?",
     summary:
-      "An app for finding where to stream, rent, or buy Nicolas Cage films. The interface and movie-data tools are getting an update while production hosting is rebuilt.",
+      "An app for finding where to stream, rent or buy Nicolas Cage films. You can run it locally and refresh the catalog from TMDb and JustWatch while the hosting setup is rebuilt.",
     status: "Rebuilding",
     tone: "waves",
     phase: "current",
@@ -504,6 +620,17 @@ export const projects = [
     tone: "kyn",
     phase: "past",
     links: [{ label: "GitHub", href: "https://github.com/dills122/Snips" }],
+  },
+  {
+    name: "Excelium",
+    division: "Noodle Ventures",
+    kicker: "An early stock exchange prototype",
+    summary:
+      "Excelium explored how separate services could handle stock orders. The design used a broker to receive orders and a Redis queue to hold them for matching.",
+    status: "Archived",
+    tone: "reef",
+    phase: "past",
+    links: [{ label: "GitHub", href: "https://github.com/dills122/excelium" }],
   },
   {
     name: "Trading Tools",

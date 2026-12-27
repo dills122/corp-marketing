@@ -1,4 +1,4 @@
-// Curated public upstream contributions. See docs/content-refresh-2026-10.md.
+// Selection criteria and verification notes are in docs/content-refresh-2026-10.md and -12.md.
 export interface Contribution {
   repository: string;
   number: number;
@@ -17,7 +17,7 @@ export interface OpenSourceProject {
   contributions: Contribution[];
 }
 
-export const contributionsVerifiedAt = "2026-10-25";
+export const contributionsVerifiedAt = "2026-12-26";
 
 export const openSourceProjects: OpenSourceProject[] = [
   {
@@ -25,8 +25,15 @@ export const openSourceProjects: OpenSourceProject[] = [
     name: "AWS LLRT",
     kind: "JavaScript runtime",
     headline: "Fixes for JavaScript APIs and HTTP requests.",
-    summary: "We fixed cases where LLRT’s encryption and data-stream APIs behaved differently from the web standards. Other changes keep repeated HTTP headers from being lost and correct how network access rules are matched. We also made the bundled AWS SDK version available to applications, removed unused crypto dependencies, and fixed inconsistent tests.",
+    summary: "We fixed how LLRT follows relative redirects, handles repeated HTTP headers and matches network access rules. Other changes brought its encryption and stream APIs closer to web standards, exposed the bundled AWS SDK version and removed unused dependencies.",
     contributions: [
+      {
+        repository: "awslabs/llrt",
+        number: 1841,
+        title: "fix(fetch): resolve relative redirects with canonical origins",
+        url: "https://github.com/awslabs/llrt/pull/1841",
+        mergedAt: "2026-10-26"
+      },
       {
         repository: "awslabs/llrt",
         number: 1837,
