@@ -1,6 +1,6 @@
 # Lady International / Shwimp Studios
 
-A small Astro landing page for the Lady International and Shwimp Studios project ecosystem.
+The Astro site for Shwimp Studios and Lady International.
 
 ## Development
 
@@ -28,6 +28,12 @@ Run Astro checks:
 npm run check
 ```
 
+Check the generated catalog and games page after a production build:
+
+```bash
+npm run build && node --test tests/catalog.test.mjs
+```
+
 Preview the production build locally:
 
 ```bash
@@ -38,12 +44,15 @@ npm run preview
 
 ```text
 src/data/site.ts         Shared project catalog, organizations, and leadership
+src/data/games.ts        Browser games, jam collections, previews, and play links
 src/data/open-source.ts  Curated upstream contributions and verification date
 src/pages/index.astro    Homepage markup and scoped styles
 src/pages/projects/      Full current and archived project catalog
+src/pages/games/         Games overview, searchable library, local play, and archive
+public/games/            Optimized WebP covers and gameplay screenshots
 src/pages/open-source/   Open-source contributions and merged PR histories
 src/pages/org/           Organization directory and division pages
-public/studio-hero.png   Hero image used on the homepage
+public/og-image.jpg      Default social sharing image
 public/favicon.svg       Site favicon
 public/CNAME             GitHub Pages custom domain
 docs/deployment.md       GitHub Pages deployment notes
@@ -52,17 +61,36 @@ docs/deployment.md       GitHub Pages deployment notes
 ## Updating content
 
 Edit `src/data/site.ts` to update projects across the homepage, catalog, and
-organization pages. Keep release status separate from development activity and
-check public repository evidence before adding projects or making availability
+organization pages. Current entries with `featured: true` appear on the homepage
+and under “In focus” in the catalog. Other current entries appear under “More
+projects” and past entries appear in the archive. Keep release status separate
+from development activity and check public repository evidence before adding projects or making availability
 claims. The [September 2026 refresh notes](docs/content-refresh-2026-09.md) record
 the sources and editorial decisions behind that update. The [October 2026 refresh
-notes](docs/content-refresh-2026-10.md) cover the open-source page and latest catalog
-changes. Edit `src/data/open-source.ts` to maintain verified upstream contributions;
-totals, the homepage preview, and the RSS feed at `/feed.xml` derive from that
-curated data. Keep contribution URLs and merge dates accurate: feed readers use
-them as permanent item identifiers and publication dates. Page metadata and
-structured data are rendered by `src/layouts/BaseLayout.astro`; the sitemap is
-generated at `/sitemap.xml`.
+notes](docs/content-refresh-2026-10.md) cover the open-source page. The
+[December 2026 refresh notes](docs/content-refresh-2026-12.md) cover the current
+lineup and game jam.
+
+To add a browser game, choose its collection in `src/data/games.ts` and place
+a WebP preview in `public/games/`. Give each game a unique, stable slug for
+links like `/games/#shwimp-valley`. The `browserGame` helper defaults to a
+personal repository and Pages site named after the slug. Pass the repository
+and play path for games that share a jam site. Verify both public URLs.
+
+Add a jam to `jams` with its cover, description, games and optional public site.
+Visitors can share a filter with `/games/?collection=lunch-break-jam#library`.
+The `games` export is the original Holiday Game Jam. Its eight entries count
+as one catalog project. Other collections only affect the Games page.
+
+Local play uses existing catalog entries selected in `src/pages/games/index.astro`.
+For archived game projects, set `phase: "past"` and `gameArchive: true` in
+`src/data/site.ts`. Neither group contributes to the browser game count.
+
+Edit `src/data/open-source.ts` to maintain verified upstream contributions.
+Totals, the homepage preview, and the RSS feed at `/feed.xml` derive from that
+curated data. Feed readers use contribution URLs as permanent item identifiers
+and merge dates as publication dates. `src/layouts/BaseLayout.astro` renders
+metadata and structured data. The sitemap is generated at `/sitemap.xml`.
 
 ## Deployment
 
