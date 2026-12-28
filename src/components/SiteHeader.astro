@@ -91,6 +91,27 @@ const navigation = [
     backdrop-filter: blur(14px);
   }
 
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll(root)) {
+      .site-header::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 2px;
+        background: var(--accent);
+        transform-origin: left;
+        animation: reading-progress linear both;
+        animation-timeline: scroll(root);
+        pointer-events: none;
+      }
+    }
+  }
+
+  @keyframes reading-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
   .header-inner {
     display: grid;
     grid-template-columns: minmax(220px, 1fr) auto 72px;
@@ -166,19 +187,28 @@ const navigation = [
   }
 
   nav a {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 48px;
     padding: 10px 13px;
-    border-bottom: 4px solid transparent;
     color: var(--ink-soft);
-    transition: color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard);
+    transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
   }
 
-  nav a:hover,
-  nav a:focus-visible,
-  nav a[aria-current] {
-    border-bottom-color: var(--accent);
+  nav a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--motion-control) var(--ease-out);
+  }
+
+  nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
+  nav a:is(:hover, :focus-visible, [aria-current]) {
     color: var(--ink-deep);
     background: color-mix(in srgb, var(--accent) 7%, transparent);
   }
@@ -245,9 +275,10 @@ const navigation = [
       border: 1px solid var(--line-strong);
       list-style: none;
       cursor: pointer;
+      transition: background-color var(--motion-fast) var(--ease-standard);
     }
     .mobile-menu summary::-webkit-details-marker { display: none; }
-    .mobile-menu summary span { font-size: 1.1rem; }
+    .mobile-menu summary span { font-size: 1.1rem; transition: transform var(--motion-control) var(--ease-out); }
     .mobile-menu[open] summary span { transform: rotate(45deg); }
     .mobile-menu summary:hover,
     .mobile-menu[open] summary { background: var(--reef); }
@@ -259,12 +290,17 @@ const navigation = [
       flex-direction: column;
       max-height: calc(100dvh - 64px);
       overflow-y: auto;
-      padding: 12px;
+      padding: 12px var(--gutter);
       background: var(--paper);
       border-bottom: 1px solid var(--line-strong);
       box-shadow: 0 12px 20px rgba(12, 21, 28, 0.12);
     }
-    .mobile-menu nav { padding-inline: var(--gutter); }
+    @media (prefers-reduced-motion: no-preference) {
+      .mobile-menu[open] nav { animation: menu-in var(--motion-control) var(--ease-out); }
+    }
+    @keyframes menu-in {
+      from { opacity: 0; transform: translateY(-6px); }
+    }
     .mobile-menu nav a { min-height: 48px; padding-inline: 0; font-size: 0.8rem; }
   }
 </style>

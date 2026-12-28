@@ -86,8 +86,8 @@ const sections = [
     <section id="jams" aria-labelledby="jams-title">
       <h2 id="jams-title">Game jams.</h2>
       <div class="jams">
-        {jams.map((jam) => (
-          <div class="jam">
+        {jams.map((jam, index) => (
+          <div class="jam" data-reveal data-reveal-delay={index}>
             <img src={jam.cover} width="640" height="360" alt="" decoding="async" />
             <div class="label">
               <span>{jam.games.length} games ↓</span>
@@ -124,7 +124,7 @@ const sections = [
       </div>
       <div class="games">
         {library.map((game) => (
-          <article id={game.slug} data-collection={game.collection} aria-labelledby={`${game.slug}-title`}>
+          <article id={game.slug} data-collection={game.collection} aria-labelledby={`${game.slug}-title`} data-reveal>
             <img class="preview" src={game.preview} alt={game.alt} width="800" height="500"
               loading="lazy" decoding="async" />
             <p class="label"><span>{game.genre}</span> · {game.collectionName}</p>
@@ -152,7 +152,7 @@ const sections = [
           <p>{group.description}</p>
         </div>
         {group.entries.map((game) => (
-          <div class="project">
+          <div class="project" data-reveal>
             <div>
               <p class="label">{game.status}</p>
               <h3><a href={`/projects/#project-${game.name.toLowerCase().replaceAll(" ", "-")}`}>{game.name}</a></h3>
@@ -400,6 +400,21 @@ const sections = [
   .source, .project .links a, .back { border-bottom: 1px solid currentColor; }
   .source:is(:hover, :focus-visible), .project a:is(:hover, :focus-visible), .back:is(:hover, :focus-visible) { color: var(--accent-dark); }
   .back { margin-top: var(--space-md); }
+
+  .cover, .browse, .play { transition: background-color var(--motion-fast) var(--ease-standard); }
+  .source, .jam h3 a, .back, .project a, .results button { transition: color var(--motion-fast) var(--ease-standard); }
+  @media (prefers-reduced-motion: no-preference) {
+    .cover, .jam img, .preview { transition: translate var(--motion-control) var(--ease-out), background-color var(--motion-fast) var(--ease-standard); }
+    .cover:focus-visible, .jam:focus-within img, article:focus-within .preview,
+    :global(html:not([data-scrolling])) :is(.cover:hover, .jam:hover img, article:hover .preview) {
+      translate: 0 var(--motion-lift);
+    }
+
+    :is(.cover, .browse, .links a, .back, .jump a) [aria-hidden] { transition: transform var(--motion-fast) var(--ease-out); }
+    :is(.cover, .browse, .links a):is(:hover, :focus-visible) [aria-hidden] { transform: translate(3px, -3px); }
+    .jump a:is(:hover, :focus-visible) b { transform: translateY(3px); }
+    .back:is(:hover, :focus-visible) span { transform: translateY(-3px); }
+  }
   .project {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(145px, 0.45fr);
