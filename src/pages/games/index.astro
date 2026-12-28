@@ -61,22 +61,22 @@ const sections = [
           <p class="intro">
             Give eight cats a ride home or evict a wizard from a school computer. Play our jam picks here or visit Shwimpcade for the full arcade.
           </p>
-          <a class="browse label" href={arcadeUrl} target="_blank" rel="noopener noreferrer">Play at Shwimpcade <span aria-hidden="true">↗</span></a>
+          <a class="browse label" href={arcadeUrl} target="_blank" rel="noopener noreferrer">Play at Shwimpcade <span data-arrow="up-right" aria-hidden="true">↗</span></a>
         </div>
         <div class="favorites" role="group" aria-label="Studio favorites">
           {favorites.map((game) => (
             <a class="cover" href={game.play} target="_blank" rel="noopener noreferrer">
               <img src={game.cover} width="800" height="450" alt="" />
-              <span class="label">Play {game.name} <span aria-hidden="true">↗</span></span>
+              <span class="label">Play {game.name} <span data-arrow="up-right" aria-hidden="true">↗</span></span>
             </a>
           ))}
         </div>
       </div>
       <nav aria-label="Games overview">
-        <div class="jump">
+        <div class="jump section-links">
           {sections.filter((item) => item.count).map((item) => (
-            <a class="label" href={`#${item.id}`}>
-              {item.title} <span>{item.count}</span><b aria-hidden="true">↓</b>
+            <a href={`#${item.id}`}>
+              {item.title} <span>{item.count}</span><b data-arrow="down" aria-hidden="true">↓</b>
             </a>
           ))}
         </div>
@@ -84,7 +84,7 @@ const sections = [
     </header>
 
     <section id="jams" aria-labelledby="jams-title">
-      <h2 id="jams-title">Game jams.</h2>
+      <h2 class="section-title" id="jams-title">Game jams.</h2>
       <div class="jams">
         {jams.map((jam, index) => (
           <div class="jam" data-reveal data-reveal-delay={index}>
@@ -92,7 +92,7 @@ const sections = [
             <div class="label">
               <span>{jam.games.length} games ↓</span>
               {jam.site && <a class="jam-site" href={jam.site} aria-label={`Visit the ${jam.name} site`}
-                target="_blank" rel="noopener noreferrer">Jam site <span aria-hidden="true">↗</span></a>}
+                target="_blank" rel="noopener noreferrer">Jam site <span data-arrow="up-right" aria-hidden="true">↗</span></a>}
             </div>
             <h3><a href={`#${jam.games[0].slug}`} data-jam={jam.id}>{jam.name}</a></h3>
             <p>{jam.summary}</p>
@@ -103,7 +103,7 @@ const sections = [
 
     <section id="library" aria-labelledby="library-title">
       <div class="heading">
-        <h2 id="library-title">Browser games.</h2>
+        <h2 class="section-title" id="library-title">Browser games.</h2>
         <div class="filters" hidden>
           <label>
             <span class="label">Search games</span>
@@ -133,22 +133,22 @@ const sections = [
             <div class="links label">
               <a class="play" href={game.play} target="_blank" rel="noopener noreferrer"
                 aria-label={game.collection === "512-byte-game-jam" ? `Choose disk for ${game.name}` : `Play ${game.name}`}>
-                {game.collection === "512-byte-game-jam" ? "Choose disk" : "Play"} <span aria-hidden="true">↗</span>
+                {game.collection === "512-byte-game-jam" ? "Choose disk" : "Play"} <span data-arrow="up-right" aria-hidden="true">↗</span>
               </a>
               <a class="source" href={game.source} aria-label={`${game.name} on GitHub`} target="_blank" rel="noopener noreferrer">
-                GitHub <span aria-hidden="true">↗</span>
+                GitHub <span data-arrow="up-right" aria-hidden="true">↗</span>
               </a>
             </div>
           </article>
         ))}
       </div>
-      <a class="back label" href="#library">Back to browser games <span aria-hidden="true">↑</span></a>
+      <a class="back label" href="#library">Back to browser games <span data-arrow="up" aria-hidden="true">↑</span></a>
     </section>
 
     {projectGroups.map((group) => (
       <section id={group.id} aria-labelledby={`${group.id}-title`}>
         <div class="heading">
-          <h2 id={`${group.id}-title`}>{group.title}.</h2>
+          <h2 class="section-title" id={`${group.id}-title`}>{group.title}.</h2>
           <p>{group.description}</p>
         </div>
         {group.entries.map((game) => (
@@ -165,7 +165,7 @@ const sections = [
         ))}
       </section>
     ))}
-    <div class="end"><a class="back label" href="#overview">Back to games overview <span aria-hidden="true">↑</span></a></div>
+    <div class="end"><a class="back label" href="#overview">Back to games overview <span data-arrow="up" aria-hidden="true">↑</span></a></div>
   </main>
 </BaseLayout>
 
@@ -252,7 +252,7 @@ const sections = [
 <style>
   [hidden] { display: none !important; }
   h1, h2, h3, p { margin: 0; }
-  h1, h2, h3 {
+  h1, h3 {
     font-family: var(--font-display);
     font-weight: 900;
     letter-spacing: -0.065em;
@@ -261,17 +261,16 @@ const sections = [
   }
   h1 { margin-top: 12px; font-size: clamp(4.5rem, 8.5vw, 7rem); letter-spacing: -0.08em; }
   h1 span { color: var(--accent); }
-  h2 { font-size: var(--text-section); }
   h3 { font-size: clamp(1.85rem, 2.55vw, 2.6rem); }
   .label {
     font-family: var(--font-label);
     font-size: var(--text-label);
     font-weight: 800;
-    letter-spacing: 0.055em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
   }
 
-  .hero-inner, .jump, section, .end {
+  .hero-inner, section, .end {
     width: min(100%, var(--max));
     margin-inline: auto;
     padding-inline: var(--gutter);
@@ -285,7 +284,9 @@ const sections = [
     align-items: end;
   }
   .hero-inner p.label { display: flex; align-items: center; gap: 12px; color: var(--reef); }
-  .hero-inner p.label a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+  .hero-inner p.label a { text-underline-offset: 4px; }
+  .hero-inner p.label a, .jam-site, .jam h3 a { text-decoration: underline transparent; transition: var(--link-transition); }
+  .hero-inner p.label a:is(:hover, :focus-visible), .jam-site:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
   .pixel { height: 9px; width: 9px; background: currentColor; transform: rotate(45deg); }
   .intro, .heading p {
     font-family: var(--font-editorial);
@@ -319,16 +320,7 @@ const sections = [
   .cover .label span { font-size: 1rem; }
   .cover:is(:hover, :focus-visible) { background: var(--paper-strong); }
   nav { background: var(--accent); color: var(--ink-deep); }
-  .jump { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .jump a {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    min-height: 58px;
-    padding-inline: clamp(14px, 2vw, 32px);
-    border-left: 1px solid var(--line-strong);
-  }
-  .jump a:last-child { border-right: 1px solid var(--line-strong); }
+  .jump { --divider: var(--line-strong); grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .jump a span { font-size: 1.05rem; }
   .jump b { margin-left: auto; font-size: 1.15rem; }
   .jump a:is(:hover, :focus-visible) { background: var(--ink-deep); color: var(--paper-strong); }
@@ -340,11 +332,11 @@ const sections = [
   .jam { position: relative; }
   .jam .label { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--accent-dark); }
   .jam-site { position: relative; z-index: 1; padding-block: 12px; color: var(--ink); }
-  .jam-site:is(:hover, :focus-visible) { text-decoration: underline; }
   .jam h3 { margin: 0 0 12px; font-size: clamp(1.3rem, 1.8vw, 1.55rem); line-height: 1.03; }
   .jam p { font-size: 0.95rem; }
   .jam h3 a::after, .play::after { content: ""; position: absolute; inset: 0; }
-  .jam h3 a:is(:hover, :focus-visible) { color: var(--accent-dark); text-decoration: underline; text-underline-offset: 0.12em; }
+  .jam h3 a { text-underline-offset: 0.12em; }
+  .jam h3 a:is(:hover, :focus-visible) { color: var(--accent-dark); text-decoration-color: currentColor; }
 
   .heading {
     display: flex;
@@ -392,7 +384,7 @@ const sections = [
     text-underline-offset: 4px;
     cursor: pointer;
   }
-  .results button:hover { color: var(--ink-deep); }
+  .results button:is(:hover, :focus-visible) { color: var(--ink-deep); }
   .games { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   article {
     position: relative;
@@ -421,24 +413,19 @@ const sections = [
   .source:is(:hover, :focus-visible), .project a:is(:hover, :focus-visible), .back:is(:hover, :focus-visible) { color: var(--accent-dark); }
   .back { margin-top: var(--space-md); }
 
-  .cover, .browse, .play { transition: background-color var(--motion-fast) var(--ease-standard); }
-  .source, .jam h3 a, .back, .project a, .results button { transition: color var(--motion-fast) var(--ease-standard); }
+  .cover, .browse, .play { transition: background-color var(--feedback-timing); }
+  .source, .back, .project a, .results button { transition: var(--link-transition); }
   @media (prefers-reduced-motion: no-preference) {
-    .cover-enter .preview { animation: cover-enter var(--motion-control) var(--ease-out); }
+    .cover-enter .preview { animation: cover-enter var(--control-timing); }
     @keyframes cover-enter {
       from { opacity: 0.6; transform: translateY(var(--motion-distance)); }
     }
 
-    .cover, .jam img, .preview { transition: translate var(--motion-control) var(--ease-out), background-color var(--motion-fast) var(--ease-standard); }
-    .cover:focus-visible, .jam:focus-within img, article:focus-within .preview,
-    :global(html:not([data-scrolling])) :is(.cover:hover, .jam:hover img, article:hover .preview) {
+    .cover, .browse, .jam img, .preview { transition: translate var(--control-timing), background-color var(--feedback-timing); }
+    .cover:focus-visible, .browse:focus-visible, .jam:focus-within img, article:focus-within .preview,
+    :global(html:not([data-scrolling])) :is(.cover:hover, .browse:hover, .jam:hover img, article:hover .preview) {
       translate: 0 var(--motion-lift);
     }
-
-    :is(.cover, .browse, .links a, .back, .jump a) [aria-hidden] { transition: transform var(--motion-fast) var(--ease-out); }
-    :is(.cover, .browse, .links a):is(:hover, :focus-visible) [aria-hidden] { transform: translate(3px, -3px); }
-    .jump a:is(:hover, :focus-visible) b { transform: translateY(3px); }
-    .back:is(:hover, :focus-visible) span { transform: translateY(-3px); }
   }
   .project {
     display: grid;
@@ -458,15 +445,14 @@ const sections = [
     .browse { grid-area: 1 / 2; }
     .cover .label { padding-inline: 12px; }
     .jams, .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .jump a { gap: 8px; padding-inline: 12px; }
     .filters { width: 100%; }
     .filters label { flex: 1; min-width: 0; }
     input { max-width: none; }
   }
   @media (max-width: 800px) {
     .jump { grid-template-columns: 1fr 1fr; }
-    .jump a { min-height: 48px; }
-    .jump a:nth-child(2) { border-right: 1px solid var(--line-strong); }
+    .jump a:nth-child(odd) { padding-inline-start: calc(var(--gutter) - 1px); }
+    .jump a:nth-child(even) { padding-inline-end: calc(var(--gutter) - 1px); }
     .jump a:nth-child(-n + 2) { border-bottom: 1px solid var(--line-strong); }
     .project { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   }
@@ -482,11 +468,15 @@ const sections = [
     .jam h3 { margin: 0; }
     .jam .label { font-size: var(--text-label-sm); min-height: 32px; }
     .jam p { grid-column: 1 / -1; margin-top: 8px; }
-    .jump { padding: 0; }
-    .jump a { font-size: var(--text-label-sm); gap: 6px; padding-inline: 9px; }
+    .jump a { gap: 6px; }
     .jump a span { font-size: 0.9rem; }
     .jump b { font-size: 0.95rem; }
     .filters { display: grid; grid-template-columns: minmax(0, 1fr); }
     .results span { max-width: 60%; }
+  }
+  @media (max-width: 360px) {
+    .jump a { gap: 4px; }
+    .jump a:nth-child(odd) { padding-inline-end: var(--space-xs); }
+    .jump a:nth-child(even) { padding-inline-start: var(--space-xs); }
   }
 </style>

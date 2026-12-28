@@ -18,6 +18,20 @@ function collectionIds(html) {
 
 const articleIds = (html) => Array.from(html.matchAll(/<article [^>]*\bid="([^"]+)"/g), (match) => match[1]);
 
+test("link arrows are decorative and move in the direction they point", () => {
+  const directions = { "←": "left", "→": "right", "↑": "up", "↓": "down", "↗": "up-right" };
+  const seen = new Set();
+  for (const [, url] of read("/sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const html = read(new URL(url).pathname + "index.html");
+    for (const [, attrs, glyph] of html.matchAll(/<(?:span|b)\b([^>]*)>([←→↑↓↗])<\/(?:span|b)>/g)) {
+      assert.match(attrs, /\baria-hidden="true"/, url);
+      assert.equal(attrs.match(/\bdata-arrow="([^"]+)"/)?.[1], directions[glyph], url + " " + glyph);
+      seen.add(glyph);
+    }
+  }
+  assert.deepEqual(seen, new Set(Object.keys(directions)));
+});
+
 test("the sitemap covers every built page and local links resolve to pages, files and anchors", () => {
   const pages = new Map();
   for (const file of readdirSync(new URL("../dist/", import.meta.url), { recursive: true })) {
@@ -45,6 +59,21 @@ test("the sitemap covers every built page and local links resolve to pages, file
       if (target.hash) {
         assert.ok(page.ids.has(decodeURIComponent(target.hash.slice(1))), `${path} links to missing anchor ${href}`);
       }
+    }
+  }
+});
+
+test("desktop and mobile navigation identify the same current page or Studio section", () => {
+  for (const [, url] of read("/sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const path = new URL(url).pathname;
+    const html = read(path + "index.html");
+    const menus = Array.from(html.matchAll(/<nav [^>]*aria-label="Primary navigation"[^>]*>(.*?)<\/nav>/gs));
+    assert.equal(menus.length, 2, path);
+    const expected = path.startsWith("/org/") ? [["/#ecosystem", "location"]] : [[path, "page"]];
+    for (const [, menu] of menus) {
+      const current = Array.from(menu.matchAll(/<a [^>]*href="([^"]+)"[^>]*aria-current="([^"]+)"/g),
+        ([, href, state]) => [href, state]);
+      assert.deepEqual(current, path === "/" ? [] : expected, path);
     }
   }
 });

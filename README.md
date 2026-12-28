@@ -46,6 +46,17 @@ and repeat with keyboard focus. The active row should show dark text on blue
 for Trenchcoat or gold for Baby Grand, with an inset outline for keyboard focus.
 The other row should stay readable on its dark background.
 
+To check motion across pages, hover over a project link on `/projects/`,
+a section link on `/open-source/`, and a company on `/org/`. Repeat with
+Tab. Arrows should move in the direction they point, with the surrounding
+layout staying still. With reduced motion enabled, arrows and artwork
+should stay put and keyboard focus should remain visible.
+
+Compare the section links on `/projects/`, `/open-source/` and `/games/`
+at phone, tablet and desktop widths. The first label should line up with
+the page title. The footer links should start under the footer heading.
+On `/org/` and the individual company pages, both menus highlight Studio.
+
 To check collection changes, open `/games/#library` and switch from All
 collections to Holiday Game Jam and back. Repeat the switch. Only covers
 that change position or appear should animate. Typing in Search games
@@ -59,6 +70,8 @@ next collection change.
 src/data/site.ts         Shared project catalog, organizations, and leadership
 src/data/games.ts        Browser games, jam collections, previews, and play links
 src/data/open-source.ts  Curated upstream contributions and verification date
+src/styles/global.css    Site typography, section links, spacing and motion
+src/styles/catalog.css   Shared Projects and Open Source header styles
 src/pages/index.astro    Homepage markup and scoped styles
 src/pages/projects/      Full current and archived project catalog
 src/pages/games/         Games overview, searchable library, local play, and archive

@@ -9,5 +9,5 @@ const external = href.startsWith("https://");
 ---
 
 <a {...attributes} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
-  {label} <span aria-hidden="true">{external ? "↗" : "→"}</span>
+  {label} <span data-arrow={external ? "up-right" : "right"} aria-hidden="true">{external ? "↗" : "→"}</span>
 </a>

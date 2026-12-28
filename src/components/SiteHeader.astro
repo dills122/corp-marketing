@@ -6,16 +6,19 @@ interface Props {
 }
 
 const { currentPath } = Astro.props;
-const isOpenSource = currentPath.startsWith("/open-source/");
-const isProjects = currentPath.startsWith("/projects/");
 const navigation = [
-  { label: "Featured", href: "/#projects", current: false },
-  { label: "Projects", href: "/projects/", current: isProjects },
-  { label: "Games", href: "/games/", current: currentPath.startsWith("/games/") },
-  { label: "Open source", href: "/open-source/", current: isOpenSource },
-  { label: "Studio", href: "/#ecosystem", current: false },
-  { label: "People", href: "/#studio", current: false },
+  { label: "Featured", href: "/#projects" },
+  { label: "Projects", href: "/projects/" },
+  { label: "Games", href: "/games/" },
+  { label: "Open source", href: "/open-source/" },
+  { label: "Studio", href: "/#ecosystem" },
+  { label: "People", href: "/#studio" },
 ];
+
+function currentItem(href: string) {
+  if (href === currentPath) return "page";
+  if (href === "/#ecosystem" && currentPath.startsWith("/org/")) return "location";
+}
 ---
 
 <header class="site-header">
@@ -30,7 +33,7 @@ const navigation = [
 
     <nav class="desktop-nav" aria-label="Primary navigation">
       {navigation.map((link) => (
-        <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>
+        <a href={link.href} aria-current={currentItem(link.href)}>{link.label}</a>
       ))}
     </nav>
 
@@ -38,12 +41,12 @@ const navigation = [
       <summary>Menu <span aria-hidden="true">+</span></summary>
       <nav aria-label="Primary navigation">
         {navigation.map((link) => (
-          <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>
+          <a href={link.href} aria-current={currentItem(link.href)}>{link.label}</a>
         ))}
       </nav>
     </details>
 
-    <a class="edition" href="/projects/" aria-current={isProjects ? "page" : undefined}>
+    <a class="edition" href="/projects/" aria-current={currentItem("/projects/")}>
       <span>Projects</span>
       <strong>{projects.length}</strong>
     </a>
@@ -142,14 +145,13 @@ const navigation = [
     font-size: 0.78rem;
     font-weight: 900;
     letter-spacing: -0.08em;
-    transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), transform var(--motion-base) var(--ease-out);
+    transition: transform var(--control-timing);
   }
 
   .brand:hover .brand-monogram,
   .brand:focus-visible .brand-monogram {
     color: var(--ink-deep);
     background: var(--accent);
-    transform: rotate(-2deg) scale(1.035);
   }
 
   .brand-copy {
@@ -170,7 +172,7 @@ const navigation = [
     font-family: var(--font-label);
     font-size: var(--text-label);
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
   }
 
@@ -193,7 +195,7 @@ const navigation = [
     min-height: 48px;
     padding: 10px 13px;
     color: var(--ink-soft);
-    transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+    transition: color var(--feedback-timing), background-color var(--feedback-timing);
   }
 
   nav a::after {
@@ -204,7 +206,7 @@ const navigation = [
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform var(--motion-control) var(--ease-out);
+    transition: transform var(--control-timing);
   }
 
   nav a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1); }
@@ -226,11 +228,13 @@ const navigation = [
     font-family: var(--font-display); font-weight: 900;
     font-size: 1.3rem;
     line-height: 1;
-    transition: transform var(--motion-fast) var(--ease-out);
+    transition: transform var(--control-timing);
   }
 
-  .edition:hover strong,
-  .edition:focus-visible strong { transform: translateY(-2px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .brand:is(:hover, :focus-visible) .brand-monogram { transform: rotate(-2deg) scale(1.035); }
+    .edition:is(:hover, :focus-visible) strong { transform: translateY(var(--motion-lift)); }
+  }
 
   .mobile-menu { display: none; }
 
@@ -275,12 +279,12 @@ const navigation = [
       border: 1px solid var(--line-strong);
       list-style: none;
       cursor: pointer;
-      transition: background-color var(--motion-fast) var(--ease-standard);
+      transition: background-color var(--feedback-timing);
     }
     .mobile-menu summary::-webkit-details-marker { display: none; }
-    .mobile-menu summary span { font-size: 1.1rem; transition: transform var(--motion-control) var(--ease-out); }
+    .mobile-menu summary span { font-size: 1.1rem; transition: transform var(--control-timing); }
     .mobile-menu[open] summary span { transform: rotate(45deg); }
-    .mobile-menu summary:hover,
+    .mobile-menu summary:is(:hover, :focus-visible),
     .mobile-menu[open] summary { background: var(--reef); }
     .mobile-menu nav {
       position: absolute;
@@ -296,7 +300,7 @@ const navigation = [
       box-shadow: 0 12px 20px rgba(12, 21, 28, 0.12);
     }
     @media (prefers-reduced-motion: no-preference) {
-      .mobile-menu[open] nav { animation: menu-in var(--motion-control) var(--ease-out); }
+      .mobile-menu[open] nav { animation: menu-in var(--control-timing); }
     }
     @keyframes menu-in {
       from { opacity: 0; transform: translateY(-6px); }

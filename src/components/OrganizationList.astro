@@ -22,7 +22,7 @@ const Heading = nested ? "h4" : "h3";
           {nested && <b>Subsidiary of {parent.name}</b>}
           {org.description}
         </small>
-        <strong>{org.subsidiaries.length ? "View holdings" : "View division"} <b aria-hidden="true">↗</b></strong>
+        <strong>{org.subsidiaries.length ? "View holdings" : "View division"} <b data-arrow="up-right" aria-hidden="true">↗</b></strong>
       </a>
       {org.subsidiaries.length > 0 && <Astro.self parent={org} />}
     </li>
@@ -45,7 +45,7 @@ const Heading = nested ? "h4" : "h3";
     font-family: var(--font-label);
     font-size: var(--text-label);
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
   }
   .division-card > p { margin: 0; color: rgba(255,255,255,0.68); }
@@ -62,7 +62,6 @@ const Heading = nested ? "h4" : "h3";
   small { color: rgba(255,255,255,0.72); font-size: 0.9rem; }
   small b { display: block; margin-bottom: 4px; color: var(--division-color); }
   .division-card > strong { display: flex; justify-content: space-between; gap: 18px; padding-bottom: 7px; border-bottom: 1px solid currentColor; }
-  strong b { transition: transform var(--motion-fast) var(--ease-out); }
 
   .division-card:has(+ .nested) { position: relative; }
   .division-card:has(+ .nested)::after {
@@ -98,7 +97,6 @@ const Heading = nested ? "h4" : "h3";
     background-color: var(--division-color);
     & :is(p, small, small b) { color: inherit; }
     &::after { border-left-color: currentColor; }
-    & strong b { transform: translate(3px, -3px); }
   }
   .division-card:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
 

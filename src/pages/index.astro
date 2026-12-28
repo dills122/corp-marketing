@@ -42,10 +42,10 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
             )}
           </div>
           <div class="hero-actions" aria-label="Homepage shortcuts">
-            <a class="action primary" href={`#${toProjectId(spotlight.name)}`}>
-              Explore {spotlight.name} <span aria-hidden="true">↓</span>
+            <a class="action primary" data-lift href={`#${toProjectId(spotlight.name)}`}>
+              Explore {spotlight.name} <span data-arrow="down" aria-hidden="true">↓</span>
             </a>
-            <a class="action secondary" href="/projects/">All projects</a>
+            <a class="action secondary" data-lift href="/projects/">All projects</a>
           </div>
         </div>
       </div>
@@ -62,14 +62,14 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
       <div class="section-heading" data-reveal>
         <div>
           <p class="eyebrow">Selected work</p>
-          <h2 id="projects-title">Studio highlights.</h2>
+          <h2 class="section-title" id="projects-title">Studio highlights.</h2>
         </div>
         {holidayJam && (
           <a class="seasonal-link" href={holidayJam.links[0].href}>
             <img src={holidayJam.cover} width="72" height="72" alt="" />
             <span>
               <strong>{holidayJam.name}</strong>
-              {holidayJam.links[0].label} <span aria-hidden="true">→</span>
+              {holidayJam.links[0].label} <span data-arrow="right" aria-hidden="true">→</span>
             </span>
           </a>
         )}
@@ -99,7 +99,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
           <p class="release-kicker">{spotlight.kicker}</p>
           <p class="release-summary">{spotlight.summary}</p>
           <div class="release-actions">
-            {spotlight.links.map((link) => <ProjectLink {...link} />)}
+            {spotlight.links.map((link) => <ProjectLink {...link} data-lift />)}
           </div>
         </div>
       </article>
@@ -131,7 +131,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
                 <p class="release-kicker">{project.kicker}</p>
                 <p class="release-summary">{project.summary}</p>
                 <div class="release-actions" aria-label={`${project.name} links`}>
-                  {project.links.map((link) => <ProjectLink {...link} />)}
+                  {project.links.map((link) => <ProjectLink {...link} data-lift />)}
                 </div>
               </div>
             </article>
@@ -141,7 +141,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
 
       <div class="catalog-link" data-reveal>
         <p><span>{projects.length}</span> projects in the catalog.</p>
-        <a href="/projects/">Browse every project <span aria-hidden="true">→</span></a>
+        <a href="/projects/">Browse every project <span data-arrow="right" aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -149,18 +149,18 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
       <div class="section-heading" data-reveal>
         <div>
           <p class="eyebrow">Beyond our own projects</p>
-          <h2 id="open-source-title">Giving back<br />to open source.</h2>
+          <h2 class="section-title" id="open-source-title">Giving back<br />to open source.</h2>
         </div>
         <div class="open-source-intro">
           <p>Fixes and additions to other people’s projects, including AWS LLRT, rusty_v8, and image-hash.</p>
-          <a href="/open-source/">See the contributions <span aria-hidden="true">→</span></a>
+          <a href="/open-source/">See the contributions <span data-arrow="right" aria-hidden="true">→</span></a>
         </div>
       </div>
       <div class="open-source-links">
         {openSourceProjects.slice(0, 3).map((project, index) => (
           <a href={`/open-source/#${project.slug}`} data-reveal data-reveal-delay={index}>
             <span>{project.kind}</span>
-            <strong>{project.name} <span aria-hidden="true">↗</span></strong>
+            <strong>{project.name} <span data-arrow="up-right" aria-hidden="true">↗</span></strong>
             <small>{project.headline}</small>
           </a>
         ))}
@@ -170,15 +170,15 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
     <section class="studio-family" id="ecosystem" aria-labelledby="ecosystem-title">
       <div class="family-intro" data-reveal>
         <a class="eyebrow" href={`/org/${parentOrganization.slug}/`}>
-          {parentOrganization.number} · {parentOrganization.name} <span aria-hidden="true">↗</span>
+          {parentOrganization.number} · {parentOrganization.name} <span data-arrow="up-right" aria-hidden="true">↗</span>
         </a>
-        <h2 id="ecosystem-title">How the studio<br /><span>is organized.</span></h2>
+        <h2 class="section-title" id="ecosystem-title">How the studio<br /><span>is organized.</span></h2>
         <div class="family-note">
           <p>
             Four divisions report directly to Catherine at <strong>{parentOrganization.name}</strong>.
             The fifth, Baby Grand Amusements, reports through Trenchcoat Holdings.
           </p>
-          <a href="/org/">View the full directory <span aria-hidden="true">→</span></a>
+          <a href="/org/">View the full directory <span data-arrow="right" aria-hidden="true">→</span></a>
         </div>
       </div>
 
@@ -201,7 +201,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
       <div class="section-heading light" data-reveal>
         <div>
           <p class="eyebrow">People and namesakes</p>
-          <h2 id="studio-title">Who is behind the studio.</h2>
+          <h2 class="section-title" id="studio-title">Who is behind the studio.</h2>
         </div>
         <p>
           D. Steele builds and maintains the software. Catherine and Cynthia lent their names to most of the
@@ -246,11 +246,8 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
   .open-source-links strong { display: flex; justify-content: space-between; gap: var(--space-sm); font-family: var(--font-display); font-weight: 900; font-size: 1.7rem; letter-spacing: -0.05em; }
   .open-source-links strong span { color: var(--accent-dark); }
   .open-source-links small { font-size: 0.95rem; }
-  .open-source-preview a { transition: color var(--motion-fast) var(--ease-standard); }
+  .open-source-preview a { transition: color var(--feedback-timing); }
   .open-source-preview a:hover, .open-source-preview a:focus-visible { color: var(--accent-dark); }
-  .open-source-links strong span, .open-source-intro a span { transition: transform var(--motion-fast) var(--ease-out); }
-  .open-source-links a:is(:hover, :focus-visible) strong span { transform: translate(3px, -3px); }
-  .open-source-intro a:is(:hover, :focus-visible) span { transform: translateX(4px); }
   @media (max-width: 680px) {
     .open-source-links { grid-template-columns: minmax(0, 1fr); }
     .open-source-links > a { padding-inline: 0; }
@@ -274,7 +271,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
     font-family: var(--font-label);
     font-size: var(--text-label);
     font-weight: 800;
-    letter-spacing: 0.065em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
   }
 
@@ -342,7 +339,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero-foot::before { animation: draw-rule var(--motion-slow) var(--ease-out); }
+    .hero-foot::before { animation: draw-rule var(--art-timing); }
   }
 
   @keyframes draw-rule {
@@ -363,7 +360,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
     gap: 3px;
     margin-top: 19px;
     color: rgba(255, 253, 247, 0.55);
-    transition: color var(--motion-fast) var(--ease-standard);
+    transition: color var(--feedback-timing);
   }
 
   .founder-note strong { color: var(--reef); }
@@ -384,14 +381,10 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-out);
   }
 
   .action.primary { color: var(--ink-deep); background: var(--paper-strong); }
-  .action:hover, .action:focus-visible { color: var(--paper-strong); border-color: var(--accent); background: var(--accent); }
-  .action:hover, .action:focus-visible { transform: translateY(var(--motion-lift)); }
-  .action span { transition: transform var(--motion-fast) var(--ease-out); }
-  .action:hover span, .action:focus-visible span { transform: translateY(3px); }
+  .action:hover, .action:focus-visible { color: var(--ink-deep); border-color: var(--accent); background: var(--accent); }
 
   .hero-ticker {
     padding-block: 17px;
@@ -436,15 +429,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
 
   .eyebrow { margin-bottom: var(--space-md); color: var(--accent-dark); }
 
-  .section-heading h2,
-  .family-intro h2 {
-    max-width: 900px;
-    margin: 0;
-    font-family: var(--font-display); font-weight: 900;
-    font-size: var(--text-section);
-    letter-spacing: -0.07em;
-    line-height: 0.86;
-  }
+  .section-title { max-width: 900px; }
 
   .section-heading > p {
     margin: 0;
@@ -471,7 +456,8 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
     letter-spacing: -0.05em;
     text-transform: none;
   }
-  .seasonal-link:is(:hover, :focus-visible) strong { text-decoration: underline; }
+  .seasonal-link strong, .family-intro .eyebrow { text-decoration: underline transparent; transition: var(--link-transition); }
+  .seasonal-link:is(:hover, :focus-visible) strong, .family-intro .eyebrow:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 
   .spotlight,
   .release {
@@ -523,15 +509,20 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
     aspect-ratio: 1;
     border: 2px solid var(--ink-deep);
     border-radius: 50%;
-    transition: transform var(--motion-slow) var(--ease-out);
+    transition: transform var(--art-timing);
   }
 
   .art-orbit.one { transform: translate(-25%, -18%); }
   .art-orbit.two { transform: translate(30%, 24%) scale(0.7); }
-  .art-axis { position: absolute; width: 130%; height: 2px; background: var(--ink-deep); transform: rotate(-23deg); transition: transform var(--motion-slow) var(--ease-out); }
-  .spotlight:hover .art-orbit.one { transform: translate(-22%, -15%) rotate(7deg); }
-  .spotlight:hover .art-orbit.two { transform: translate(27%, 20%) scale(0.74); }
-  .spotlight:hover .art-axis { transform: rotate(-20deg); }
+  .art-axis { position: absolute; width: 130%; height: 2px; background: var(--ink-deep); transform: rotate(-23deg); transition: transform var(--art-timing); }
+  @media (prefers-reduced-motion: no-preference) {
+    .spotlight:focus-within,
+    :global(html:not([data-scrolling])) .spotlight:hover {
+      & .art-orbit.one { transform: translate(-22%, -15%) rotate(7deg); }
+      & .art-orbit.two { transform: translate(27%, 20%) scale(0.74); }
+      & .art-axis { transform: rotate(-20deg); }
+    }
+  }
 
   .spotlight-copy,
   .release-copy {
@@ -584,11 +575,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
     border: 1px solid var(--line-strong);
   }
 
-  .release-actions a { transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-out); }
   .release-actions a:hover, .release-actions a:focus-visible { color: var(--paper-strong); background: var(--ink-deep); }
-  .release-actions a:hover, .release-actions a:focus-visible { transform: translateY(var(--motion-lift)); }
-  .release-actions a span { transition: transform var(--motion-fast) var(--ease-out); }
-  .release-actions a:hover span, .release-actions a:focus-visible span { transform: translate(2px, -2px); }
 
   .release-list { border-inline: 1px solid var(--line-strong); }
 
@@ -609,7 +596,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
   .waves :is(.spotlight-art, .release-art) { background: var(--waves); }
   .release-art strong { font-size: clamp(8rem, 17vw, 15rem); }
 
-  .art-shape { --turn: var(--art-turn, 0deg); position: absolute; border: 2px solid var(--ink-deep); transition: transform var(--motion-slow) var(--ease-out); }
+  .art-shape { --turn: var(--art-turn, 0deg); position: absolute; border: 2px solid var(--ink-deep); transition: transform var(--art-timing); }
   .trove .art-shape.a { width: 62%; height: 38%; transform: rotate(calc(var(--turn) + 8deg)); }
   .trove .art-shape.b { width: 48%; height: 58%; transform: rotate(calc(var(--turn) - 13deg)); }
   .trove .art-shape.c { width: 28%; height: 75%; transform: rotate(calc(var(--turn) + 20deg)); }
@@ -621,15 +608,20 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
   :is(.waves, .reef) .art-shape.a { transform: rotate(var(--turn)) translateX(-40%); }
   :is(.waves, .reef) .art-shape.b { transform: scale(0.68); }
   :is(.waves, .reef) .art-shape.c { transform: rotate(var(--turn)) translateX(40%) scale(0.45); }
-  .release.trove:hover .art-shape.a { transform: rotate(calc(var(--turn) + 12deg)) translateY(-3px); }
-  .release.trove:hover .art-shape.b { transform: rotate(calc(var(--turn) - 17deg)) translateX(-3px); }
-  .release.trove:hover .art-shape.c { transform: rotate(calc(var(--turn) + 24deg)) translateX(3px); }
-  .release.kyn:hover .art-shape.a { transform: rotate(calc(var(--turn) + 5deg)); }
-  .release.kyn:hover .art-shape.b { transform: rotate(calc(var(--turn) + 65deg)); }
-  .release.kyn:hover .art-shape.c { transform: rotate(calc(var(--turn) + 125deg)); }
-  .release:is(.waves, .reef):hover .art-shape.a { transform: rotate(var(--turn)) translateX(-36%); }
-  .release:is(.waves, .reef):hover .art-shape.b { transform: scale(0.73); }
-  .release:is(.waves, .reef):hover .art-shape.c { transform: rotate(var(--turn)) translateX(36%) scale(0.49); }
+  @media (prefers-reduced-motion: no-preference) {
+    .release:focus-within,
+    :global(html:not([data-scrolling])) .release:hover {
+      &.trove .art-shape.a { transform: rotate(calc(var(--turn) + 12deg)) translateY(-3px); }
+      &.trove .art-shape.b { transform: rotate(calc(var(--turn) - 17deg)) translateX(-3px); }
+      &.trove .art-shape.c { transform: rotate(calc(var(--turn) + 24deg)) translateX(3px); }
+      &.kyn .art-shape.a { transform: rotate(calc(var(--turn) + 5deg)); }
+      &.kyn .art-shape.b { transform: rotate(calc(var(--turn) + 65deg)); }
+      &.kyn .art-shape.c { transform: rotate(calc(var(--turn) + 125deg)); }
+      &:is(.waves, .reef) .art-shape.a { transform: rotate(var(--turn)) translateX(-36%); }
+      &:is(.waves, .reef) .art-shape.b { transform: scale(0.73); }
+      &:is(.waves, .reef) .art-shape.c { transform: rotate(var(--turn)) translateX(36%) scale(0.49); }
+    }
+  }
 
   .release-copy h3 { font-size: var(--text-card); line-height: 0.88; }
 
@@ -643,15 +635,12 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
 
   .catalog-link p { margin: 0; color: var(--ink-soft); }
   .catalog-link p span { margin-right: 7px; color: var(--accent); font-family: var(--font-display); font-weight: 900; font-size: 1.9rem; }
-  .catalog-link a { display: inline-flex; gap: 30px; align-items: center; min-height: 48px; border-bottom: 2px solid var(--ink-deep); transition: color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard); }
+  .catalog-link a { display: inline-flex; gap: 30px; align-items: center; min-height: 48px; border-bottom: 2px solid var(--ink-deep); transition: var(--link-transition); }
   .catalog-link a:hover, .catalog-link a:focus-visible { color: var(--accent-dark); border-color: var(--accent); }
-  .catalog-link a span, .family-note a span { transition: transform var(--motion-fast) var(--ease-out); }
-  .catalog-link a:hover span, .catalog-link a:focus-visible span, .family-note a:hover span, .family-note a:focus-visible span { transform: translateX(4px); }
 
   .studio-family { padding: var(--section-space) var(--gutter); color: var(--paper-strong); background: var(--ink-deep); }
   .family-intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.55fr); gap: clamp(40px, 7vw, 100px); align-items: end; }
-  .family-intro .eyebrow { grid-column: 1 / -1; justify-self: start; margin-bottom: 0; color: var(--trove); }
-  .family-intro .eyebrow:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+  .family-intro .eyebrow { grid-column: 1 / -1; justify-self: start; margin-bottom: 0; color: var(--trove); text-underline-offset: 4px; }
   .family-intro h2 span { color: var(--accent); }
   .family-note { padding-top: var(--space-lg); border-top: 1px solid rgba(255,255,255,0.28); }
   .family-note p { color: rgba(255,255,255,0.68); font-family: var(--font-editorial); font-size: 1.16rem; }
@@ -672,8 +661,10 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
   .person { display: grid; grid-template-columns: minmax(190px, 260px) minmax(0, 1fr); background: var(--ink-mid); }
   .portrait { position: relative; padding: clamp(20px, 3vw, 36px); border-right: 1px solid rgba(255,255,255,0.28); overflow: hidden; }
   .portrait > span { position: absolute; z-index: 2; top: 14px; left: 14px; padding: 7px 9px; color: var(--ink-deep); background: var(--kyn); font-family: var(--font-label); font-size: var(--text-label); font-weight: 900; }
-  .portrait img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--paper); transition: transform var(--motion-slow) var(--ease-out); }
-  .person:hover .portrait img { transform: scale(1.025); }
+  .portrait img { width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--paper); transition: transform var(--art-timing); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .person:hover .portrait img { transform: scale(1.025); }
+  }
   .person-copy { display: flex; flex-direction: column; justify-content: center; padding: clamp(26px, 3vw, 46px); }
   .person-copy > p { margin-bottom: 12px; color: var(--kyn); }
   .person-copy h3 { margin: 0 0 16px; font-family: var(--font-display); font-weight: 900; font-size: var(--text-card); letter-spacing: -0.075em; line-height: 0.86; }
