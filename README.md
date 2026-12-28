@@ -46,6 +46,13 @@ and repeat with keyboard focus. The active row should show dark text on blue
 for Trenchcoat or gold for Baby Grand, with an inset outline for keyboard focus.
 The other row should stay readable on its dark background.
 
+To check collection changes, open `/games/#library` and switch from All
+collections to Holiday Game Jam and back. Repeat the switch. Only covers
+that change position or appear should animate. Typing in Search games
+should update results immediately. With reduced motion on, switch collections
+again. Turning reduced motion off should leave the covers still until the
+next collection change.
+
 ## Project Structure
 
 ```text
