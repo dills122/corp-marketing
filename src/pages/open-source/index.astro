@@ -79,7 +79,7 @@ const contributionYears = (dates: string[]) => {
             <details>
               <summary>
                 <span>View merged PRs</span>
-                <span class="detail-indicator" aria-hidden="true">+</span>
+                <span class="detail-indicator" aria-hidden="true"></span>
               </summary>
               <ul class="pr-list">
                 {project.contributions.map((pr) => (
@@ -159,7 +159,7 @@ const contributionYears = (dates: string[]) => {
     display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
     gap: clamp(32px, 6vw, 88px); padding: var(--space-lg) 16px var(--space-lg) 0;
     border-bottom: 1px solid var(--line-strong);
-    scroll-margin-top: calc(var(--header-offset) + 16px);
+    scroll-margin-top: 16px;
   }
   .contribution-project:first-child { border-top: 2px solid var(--ink-deep); }
   .contribution-project:hover, .contribution-project:focus-within { background: color-mix(in srgb, var(--reef) 10%, transparent); }
@@ -175,8 +175,8 @@ const contributionYears = (dates: string[]) => {
   summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); min-height: 48px; cursor: pointer; list-style: none; white-space: nowrap; }
   summary::-webkit-details-marker { display: none; }
   summary:hover, summary:focus-visible, .provenance a:hover, .provenance a:focus-visible { color: var(--accent-dark); }
-  .detail-indicator { font-size: 1.3rem; transition: transform var(--motion-fast) var(--ease-out); }
-  details[open] .detail-indicator { transform: rotate(45deg); }
+  .detail-indicator::before { content: "+"; font-size: 1.3rem; }
+  details[open] .detail-indicator::before { content: "−"; }
   .pr-list { padding: 0; margin: 0; list-style: none; }
   .pr-list li { padding-block: var(--space-sm); border-top: 1px solid var(--line); }
   .pr-list a { display: grid; gap: 5px; padding-block: 4px; }
@@ -201,6 +201,8 @@ const contributionYears = (dates: string[]) => {
     h1 { font-size: clamp(3rem, 15vw, 4.7rem); }
     .hero-intro { padding-top: 20px; }
     .hero-intro > p { margin-bottom: 23px; font-size: 1rem; }
+    .totals { grid-template-columns: 1fr 0.9fr 1.2fr; }
+    .totals div { padding-inline: clamp(6px, 2vw, 12px); }
     .project-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .project-index a { min-height: 52px; padding: 13px 16px; border-bottom: 1px solid var(--hero-line); }
     .project-index a:last-child { grid-column: 1 / -1; }
@@ -212,7 +214,7 @@ const contributionYears = (dates: string[]) => {
     .closing-note > a { justify-self: start; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .detail-indicator, .project-index span { transition: none; }
+    .project-index span { transition: none; }
     .project-index a:hover span { transform: none; }
   }
 </style>

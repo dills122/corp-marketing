@@ -1,7 +1,26 @@
 # December 2026 catalog and holiday game jam
 
-Reviewed December 26, 2026. The catalog lists 48 projects across four divisions.
-Ten are featured, 21 are in the wider collection and 17 are archived.
+On December 26, 2026, the catalog listed 48 projects across four divisions.
+Ten were featured, 21 were in the wider collection and 17 were archived.
+
+## December 28 organization update
+
+Lady International directly owns Shwimp Studios, Shrimpworks, Wimpy Productions,
+Noodle Ventures and Trenchcoat Holdings. Trenchcoat owns Baby Grand Amusements,
+the fifth operating division. The arcade lease and Serena’s promotion are part
+of the studio’s fictional backstory.
+
+[Shwimpcade](https://dills122.github.io/shwimpcade/) joins the wider collection,
+bringing the catalog to 49 projects. Baby Grand has four current entries
+(Shwimpcade, Holiday Game Jam, Sandtable and Sportsball 9000) and two archived
+entries (Random Dungeon Creator and Pokemon FS). Its parents show the same work
+without adding duplicate catalog entries. The studio still curates 31 browser
+games here. The arcade maintains its own full list.
+
+Trenchcoat’s board portrait comes from the [Shwimp for Mayor Game Jam](https://github.com/dills122/shwimp-for-mayor-game-jam/blob/main/images/crew.webp)
+and links to [One (1) Adult](https://dills122.github.io/shwimp-for-mayor-game-jam/#play/toaster).
+Baby Grand uses [The Ninth Life cover from Shwimpcade](https://github.com/dills122/shwimpcade/blob/main/public/art/hero.webp).
+The artwork retains the terms of the original games.
 
 ## Editorial choices
 

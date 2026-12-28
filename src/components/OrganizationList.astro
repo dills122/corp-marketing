@@ -1,0 +1,125 @@
+---
+import { ecosystem } from "../data/site";
+
+interface Props {
+  parent: (typeof ecosystem)[number];
+}
+
+const { parent } = Astro.props;
+const children = ecosystem.filter((org) => org.parent === parent.slug);
+const nested = parent.parent !== null;
+const Heading = nested ? "h4" : "h3";
+---
+
+<ul class:list={["organizations", { nested }]} role="list" aria-label={`Subsidiaries of ${parent.name}`}>
+  {children.map((org) => (
+    <li>
+      <a class="division-card" style={`--division-color: var(--${org.accent})`} href={`/org/${org.slug}/`}>
+        <span>{org.number}</span>
+        <p>{org.role}</p>
+        <Heading class="name">{org.name}</Heading>
+        <small>
+          {nested && <b>Subsidiary of {parent.name}</b>}
+          {org.description}
+        </small>
+        <strong>{org.subsidiaries.length ? "View holdings" : "View division"} <b aria-hidden="true">↗</b></strong>
+      </a>
+      {org.subsidiaries.length > 0 && <Astro.self parent={org} />}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .organizations { --stem: 30px; margin: 0; padding: 0; list-style: none; }
+  .organizations > li { border-bottom: 1px solid rgba(255,255,255,0.45); }
+  .division-card {
+    display: grid;
+    grid-template-columns: 44px minmax(110px, 0.45fr) minmax(245px, 0.95fr) minmax(268px, 1.35fr) minmax(160px, 0.55fr);
+    gap: clamp(18px, 2.6vw, 38px);
+    align-items: center;
+    min-height: 138px;
+    padding: 20px 22px;
+    background-color: var(--row-background, transparent);
+  }
+  .division-card > span, .division-card > p, .division-card > strong {
+    font-family: var(--font-label);
+    font-size: var(--text-label);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .division-card > p { margin: 0; color: rgba(255,255,255,0.68); }
+  .name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(2rem, 2.8vw, 2.4rem);
+    letter-spacing: -0.07em;
+    line-height: 0.94;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  small { color: rgba(255,255,255,0.72); font-size: 0.9rem; }
+  small b { display: block; margin-bottom: 4px; color: var(--division-color); }
+  .division-card > strong { display: flex; justify-content: space-between; gap: 18px; padding-bottom: 7px; border-bottom: 1px solid currentColor; }
+  strong b { transition: transform var(--motion-fast) var(--ease-out); }
+  .division-card:is(:hover, :focus-visible) strong b { transform: translate(3px, -3px); }
+
+  .division-card:has(+ .nested) { position: relative; }
+  .division-card:has(+ .nested)::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% + 18px) auto 0 var(--stem);
+    border-left: 2px solid var(--trove);
+  }
+  .nested {
+    --inset: 76px;
+    --row-background: var(--ink-mid);
+    margin: 0 0 24px var(--inset);
+  }
+  .nested > li { position: relative; border-bottom: none; }
+  .nested > li::before {
+    box-sizing: border-box;
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 50%;
+    left: calc(var(--stem) - var(--inset));
+    width: calc(var(--inset) - var(--stem));
+    border: solid var(--trove);
+    border-width: 0 0 2px 2px;
+  }
+  .nested .division-card { border-left: 3px solid var(--division-color); }
+  .nested .name { font-size: min(2.2rem, 2.7vw); }
+
+  /* Switch ink and background together. A crossfade loses contrast halfway through. */
+  .division-card:is(:hover, :focus-visible) {
+    color: var(--ink-deep);
+    background-color: var(--division-color);
+  }
+  .division-card:is(:hover, :focus-visible) :is(p, small, small b) { color: inherit; }
+  .division-card:is(:hover, :focus-visible)::after { border-left-color: currentColor; }
+  .division-card:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
+
+  @media (max-width: 1200px) {
+    .division-card:has(+ .nested)::after { top: 52px; }
+    .division-card { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px 22px; align-items: start; padding-block: 24px; }
+    .division-card > span { grid-row: 1 / 4; }
+    .division-card > p, .name, small { grid-column: 2; }
+    .division-card > strong { grid-column: 3; grid-row: 1 / 4; align-self: center; }
+    .nested .name { font-size: 1.9rem; }
+    .nested { --inset: 58px; }
+  }
+  @media (max-width: 680px) {
+    .division-card { grid-template-columns: 30px minmax(0, 1fr); gap: 10px 15px; padding-inline: 12px; }
+    .name { font-size: min(2rem, 9vw); }
+    .division-card > strong { grid-column: 2; grid-row: auto; width: fit-content; margin-top: 8px; }
+    .organizations { --stem: 19px; }
+    .nested { --inset: 38px; }
+    .nested > li::before { bottom: auto; height: 33px; }
+    .nested .division-card { padding: 18px; }
+    .nested .division-card > span { grid-row: 1; }
+    .nested .name { font-size: min(1.9rem, 8.7vw); }
+    .nested .name, .nested small, .nested strong { grid-column: 1 / -1; }
+  }
+</style>

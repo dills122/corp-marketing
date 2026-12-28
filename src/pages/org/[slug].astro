@@ -1,28 +1,27 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectLink from "../../components/ProjectLink.astro";
-import { ecosystem, projects } from "../../data/site";
+import { arcadeUrl, ecosystem, projectsFor } from "../../data/site";
 
 export function getStaticPaths() {
-  return ecosystem.map((org, index) => ({ params: { slug: org.slug }, props: { org, organizationNumber: index } }));
+  return ecosystem.map((org) => ({ params: { slug: org.slug }, props: { org } }));
 }
 
-const { org, organizationNumber } = Astro.props;
-const orgProjects = org.name === "Lady International" ? projects : projects.filter((project) => project.division === org.name);
+const { org } = Astro.props;
+const parent = org.ancestors.at(-1);
+const orgProjects = projectsFor(org);
 const currentProjects = orgProjects.filter((project) => project.phase !== "past");
 const pastProjects = orgProjects.filter((project) => project.phase === "past");
 const pageDescription = `${org.name}: ${org.description}`;
-const organizationCode = String(organizationNumber + 1).padStart(2, "0");
-const orgTones = ["parent", "products", "engineering", "media", "venture"];
-const orgTone = orgTones[organizationNumber] ?? "parent";
+const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/org/${item.slug}/` }));
 ---
 
 <BaseLayout
   title={`${org.name} — ${org.role} | Shwimp Studios`}
   description={pageDescription}
   canonicalPath={`/org/${org.slug}/`}
-  breadcrumbs={[{ name: "Organizations", path: "/org/" }, { name: org.name, path: `/org/${org.slug}/` }]}
-  organization={{ name: org.name, description: org.overview }}
+  breadcrumbs={[{ name: "Organizations", path: "/org/" }, ...trail]}
+  organization={{ name: org.name, description: org.overview, parent }}
   collectionItems={[...currentProjects, ...pastProjects].map((project) => ({
     name: project.name,
     path: `/projects/#project-${project.name.toLowerCase().replaceAll(" ", "-")}`,
@@ -30,18 +29,41 @@ const orgTone = orgTones[organizationNumber] ?? "parent";
   }))}
 >
   <main id="main-content">
-    <header class={`organization-hero ${orgTone}`} aria-labelledby="organization-title">
+    <header class="organization-hero" style={`--org-color: var(--${org.accent})`} aria-labelledby="organization-title">
       <div class="hero-inner">
         <div class="hero-copy">
-          <a class="back-link" href="/org/"><span aria-hidden="true">←</span> All organizations</a>
-          <p class="eyebrow">ORG–{organizationCode} · {org.role}</p>
+          <nav class="lineage" aria-label="Corporate structure">
+            <a class="back-link" href="/org/"><span aria-hidden="true">←</span> All organizations</a>
+            {org.ancestors.map((owner) => (
+              <a class="back-link" href={`/org/${owner.slug}/`}><span aria-hidden="true">/</span> {owner.name}</a>
+            ))}
+          </nav>
+          <p class="eyebrow">ORG–{org.number} · {org.role}</p>
           <h1 id="organization-title">{org.name}</h1>
           <p class="lede">{org.overview}</p>
+          {org.slug === "baby-grand-amusements" && (
+            <div class="arcade-links">
+              <a href={arcadeUrl} target="_blank" rel="noopener noreferrer">Play at Shwimpcade <span aria-hidden="true">↗</span></a>
+              <a href="/games/">Browse games and jams <span aria-hidden="true">→</span></a>
+            </div>
+          )}
         </div>
 
         <aside class="identity" aria-label={`${org.name} summary`}>
-          <span class="identity-number">{organizationCode}</span>
-          <strong aria-hidden="true">{org.name.slice(0, 1)}</strong>
+          <span class="identity-number">{org.number}</span>
+          {org.portrait ? (
+            <figure>
+              <img src={org.portrait.src} alt={org.portrait.alt} width={org.portrait.width} height={org.portrait.height} />
+              <figcaption>
+                {org.portrait.caption}
+                {org.portrait.link && (
+                  <a href={org.portrait.link.href} target="_blank" rel="noopener noreferrer">
+                    {org.portrait.link.label} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </figcaption>
+            </figure>
+          ) : <strong aria-hidden="true">{org.name.slice(0, 1)}</strong>}
           <dl>
             <div><dt>Focus</dt><dd>{org.role}</dd></div>
             <div><dt>Current</dt><dd>{currentProjects.length}</dd></div>
@@ -51,13 +73,22 @@ const orgTone = orgTones[organizationNumber] ?? "parent";
       </div>
     </header>
 
+    {org.subsidiaries.length > 0 && (
+      <nav class="subsidiaries" aria-labelledby="subsidiaries-title">
+        <h2 class="eyebrow" id="subsidiaries-title">{parent ? "Publicly disclosed holdings" : "Direct subsidiaries"}</h2>
+        {org.subsidiaries.map((child) => (
+          <a href={`/org/${child.slug}/`}>{child.name} <span aria-hidden="true">→</span></a>
+        ))}
+      </nav>
+    )}
+
     <section class="work current-work" aria-labelledby="current-title">
       <div class="section-heading" data-reveal>
         <div>
           <p class="eyebrow">Current work</p>
           <h2 id="current-title">Current projects</h2>
         </div>
-        <p>Released and in-progress work from {org.name}.</p>
+        <p>{org.subsidiaries.length ? `Current work at the subsidiaries of ${org.name}.` : `Released and in-progress work from ${org.name}.`}</p>
       </div>
 
       {
@@ -141,19 +172,24 @@ const orgTone = orgTones[organizationNumber] ?? "parent";
     text-transform: uppercase;
   }
 
-  .organization-hero { --org-color: var(--reef); color: var(--paper-strong); background: var(--ink-deep); }
-  .organization-hero.products { --org-color: var(--trove); }
-  .organization-hero.engineering { --org-color: var(--kyn); }
-  .organization-hero.media { --org-color: var(--media); }
-  .organization-hero.venture { --org-color: var(--venture); }
+  .organization-hero { color: var(--paper-strong); background: var(--ink-deep); }
   .hero-inner { width: min(100%, var(--max)); margin-inline: auto; }
   .section-heading, .release-list, .archive-list, .empty-state { width: min(100%, var(--content)); margin-inline: auto; }
   .hero-inner { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.6fr); gap: clamp(40px, 6vw, 88px); align-items: stretch; padding: clamp(52px, 7vw, 92px) var(--gutter); }
   .hero-copy { display: flex; flex-direction: column; justify-content: center; }
-  .back-link { display: inline-flex; gap: 10px; align-items: center; width: fit-content; min-height: 44px; margin-bottom: clamp(32px, 4vw, 54px); color: var(--org-color); transition: color var(--motion-fast) var(--ease-standard); }
+  .lineage, .arcade-links, .subsidiaries { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
+  .lineage { margin-bottom: clamp(24px, 4vw, 54px); }
+  .back-link { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; color: var(--org-color); transition: color var(--motion-fast) var(--ease-standard); }
   .back-link:hover, .back-link:focus-visible { color: var(--accent); }
   .back-link span { transition: transform var(--motion-fast) var(--ease-out); }
-  .back-link:hover span, .back-link:focus-visible span { transform: translateX(-4px); }
+  .back-link:first-child:is(:hover, :focus-visible) span { transform: translateX(-4px); }
+  .arcade-links { margin-top: 24px; }
+  .arcade-links a, .subsidiaries a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+  .arcade-links a { color: var(--org-color); }
+  .arcade-links a:hover { color: var(--paper-strong); }
+  .subsidiaries { width: min(100%, var(--max)); margin-inline: auto; padding: 28px var(--gutter) 0; column-gap: 24px; }
+  .subsidiaries .eyebrow { margin: 0; }
+  .subsidiaries a:hover { color: var(--accent-dark); }
   .eyebrow { margin-bottom: var(--space-md); color: var(--accent-dark); }
   .organization-hero .eyebrow { color: var(--org-color); }
   h1 { max-width: 940px; margin: 0 0 var(--space-md); font-family: var(--font-display); font-weight: 900; font-size: min(var(--text-page), 13vw); letter-spacing: -0.08em; line-height: 0.84; overflow-wrap: anywhere; }
@@ -161,6 +197,10 @@ const orgTone = orgTones[organizationNumber] ?? "parent";
 
   .identity { container-type: inline-size; position: relative; display: flex; flex-direction: column; min-height: 450px; padding: 22px; overflow: hidden; color: var(--ink-deep); background: var(--org-color); }
   .identity-number { align-self: flex-end; }
+  .identity figure { margin: auto 0; padding-block: 20px; }
+  .identity img { display: block; width: 100%; height: auto; }
+  .identity figcaption { margin-top: 10px; font-size: 0.9rem; font-family: var(--font-editorial); }
+  .identity figcaption a { display: block; width: fit-content; padding-block: 8px; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
   .identity > strong { display: grid; flex: 1; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: clamp(9rem, 17vw, 15rem); letter-spacing: -0.12em; line-height: 0.7; transition: transform var(--motion-slow) var(--ease-out); }
   .identity:hover > strong { transform: scale(1.035) rotate(-2deg); }
   .identity dl { display: grid; grid-template-columns: 1.2fr repeat(2, 0.7fr); margin: 0; padding-top: 18px; border-top: 1px solid var(--ink-deep); }
@@ -205,7 +245,7 @@ const orgTone = orgTones[organizationNumber] ?? "parent";
   .archive-row:hover { background: rgba(255,255,255,0.035); }
   .archive-row > span, .archive-row > div > p { color: var(--kyn); }
   .archive-row > div > p { margin-bottom: 8px; }
-  .archive-row h3 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.8rem, 3.2vw, 3.2rem); letter-spacing: -0.07em; line-height: 0.88; overflow-wrap: anywhere; }
+  .archive-row h3 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.8rem, 3.2vw, 2.8rem); letter-spacing: -0.07em; line-height: 0.9; overflow-wrap: anywhere; }
   .archive-row > p { margin: 0; color: rgba(255,255,255,0.62); }
   .archive .project-links a { border-color: rgba(255,255,255,0.5); }
   .archive .project-links a:hover, .archive .project-links a:focus-visible { color: var(--ink-deep); background: var(--kyn); }
@@ -220,7 +260,7 @@ const orgTone = orgTones[organizationNumber] ?? "parent";
   }
 
   @media (max-width: 900px) {
-    .release { grid-template-columns: 62px 1fr; }
+    .release { grid-template-columns: 80px minmax(0, 1fr); }
     .release-detail { grid-column: 2; }
   }
 

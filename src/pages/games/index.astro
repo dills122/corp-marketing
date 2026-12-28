@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectLink from "../../components/ProjectLink.astro";
 import { collections, jams } from "../../data/games";
-import { projects } from "../../data/site";
+import { arcadeUrl, projects } from "../../data/site";
 
 const library = collections.flatMap((collection) =>
   collection.games.map((game) => ({ ...game, collection: collection.id, collectionName: collection.name }))
@@ -41,7 +41,7 @@ const sections = [
 
 <BaseLayout
   title="Games and game jams | Shwimp Studios"
-  description="Play Shwimp Studios games in your browser. Explore game jams, standalone adventures, local multiplayer projects and the games archive."
+  description="Visit Shwimpcade, the free browser arcade from Baby Grand Amusements. Explore selected games, jam collections, local play and the archive."
   canonicalPath="/games/"
   breadcrumbs={[{ name: "Games", path: "/games/" }]}
   collectionItems={library.map((game) => ({
@@ -55,14 +55,13 @@ const sections = [
       <div class="hero-inner">
         <div class="hero-heading">
           <div>
-            <p class="label"><span class="pixel" aria-hidden="true"></span> Shwimp Studios arcade</p>
+            <p class="label"><span class="pixel" aria-hidden="true"></span> <a href="/org/baby-grand-amusements/">Baby Grand Amusements</a></p>
             <h1>Games<span>.</span></h1>
           </div>
           <p class="intro">
-            Evict a wizard from a school computer, help Shwimp save Christmas dinner
-            or blast through a swarm of ships to the beat.
+            Give eight cats a ride home or evict a wizard from a school computer. Play our jam picks here or visit Shwimpcade for the full arcade.
           </p>
-          <a class="browse label" href="#library">Browse all {library.length} games <span aria-hidden="true">↓</span></a>
+          <a class="browse label" href={arcadeUrl} target="_blank" rel="noopener noreferrer">Play at Shwimpcade <span aria-hidden="true">↗</span></a>
         </div>
         <div class="favorites" role="group" aria-label="Studio favorites">
           {favorites.map((game) => (
@@ -266,6 +265,7 @@ const sections = [
     align-items: end;
   }
   .hero-inner p.label { display: flex; align-items: center; gap: 12px; color: var(--reef); }
+  .hero-inner p.label a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
   .pixel { height: 9px; width: 9px; background: currentColor; transform: rotate(45deg); }
   .intro, .heading p {
     font-family: var(--font-editorial);

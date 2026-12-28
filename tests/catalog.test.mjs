@@ -7,10 +7,13 @@ const home = read("/index.html");
 const catalog = read("/projects/index.html");
 const games = read("/games/index.html");
 
-function collectionIds(html) {
+function collectionPage(html) {
   const data = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1];
-  const page = JSON.parse(data)["@graph"].find((entry) => entry["@type"] === "CollectionPage");
-  return page.mainEntity.itemListElement.map((item) => decodeURIComponent(new URL(item.url).hash.slice(1)));
+  return JSON.parse(data)["@graph"].find((entry) => entry["@type"] === "CollectionPage");
+}
+
+function collectionIds(html) {
+  return collectionPage(html).mainEntity.itemListElement.map((item) => decodeURIComponent(new URL(item.url).hash.slice(1)));
 }
 
 const articleIds = (html) => Array.from(html.matchAll(/<article [^>]*\bid="([^"]+)"/g), (match) => match[1]);
@@ -46,15 +49,33 @@ test("the sitemap covers every built page and local links resolve to pages, file
   }
 });
 
-test("organization numbers agree across the directory, heading and summary", () => {
+test("organization numbers agree across the homepage, directory, heading and summary", () => {
   const directory = read("/org/index.html");
   const entries = Array.from(directory.matchAll(/<a [^>]*href="(\/org\/[^/]+\/)"[^>]*>\s*<div class="org-number"[^>]*><span[^>]*>(\d+)<\/span>/g));
   assert.ok(entries.length > 0);
   for (const [, path, number] of entries) {
     const html = read(path + "index.html");
+    if (path === "/org/lady-international/") {
+      assert.ok(home.includes(`${number} · Lady International`));
+    } else {
+      assert.ok(home.includes(`href="${path}"`));
+      assert.match(home.split(`href="${path}"`)[1], new RegExp(`^[^>]*>\\s*<span[^>]*>${number}</span>`));
+    }
     assert.ok(html.includes(`ORG–${number} ·`), path);
     assert.match(html, new RegExp(`class="identity-number"[^>]*>${number}</span>`));
   }
+});
+
+test("the homepage nests Baby Grand under its holding company", () => {
+  const studio = home.match(/<section [^>]*id="ecosystem"[^>]*>(.*?)<\/section>/s)[1];
+  const holding = studio.split('href="/org/trenchcoat-holdings/"')[1];
+  assert.ok(holding, "Missing Trenchcoat link");
+  const children = holding.split("</li>")[0];
+  assert.match(children, /<ul [^>]*aria-label="Subsidiaries of Trenchcoat Holdings"/);
+  assert.match(children, /href="\/org\/baby-grand-amusements\/"/);
+  assert.match(children, /Subsidiary of Trenchcoat Holdings/);
+  assert.equal(studio.split('href="/org/baby-grand-amusements/"').length, 2);
+  assert.ok(studio.includes('href="/org/"'));
 });
 
 test("catalog groups match the homepage, directory and structured data", () => {
@@ -67,6 +88,40 @@ test("catalog groups match the homepage, directory and structured data", () => {
   assert.deepEqual(new Set(ids), new Set(collectionIds(read("/org/lady-international/index.html"))));
 });
 
+test("Trenchcoat holds Baby Grand, with one catalog entry per game project", () => {
+  const directory = read("/org/index.html");
+  const holding = read("/org/trenchcoat-holdings/index.html");
+  const gamesDivision = read("/org/baby-grand-amusements/index.html");
+  const parent = collectionPage(holding).about;
+  const child = collectionPage(gamesDivision).about;
+  assert.equal(parent.parentOrganization.name, "Lady International");
+  assert.equal(child.parentOrganization.name, "Trenchcoat Holdings");
+  assert.equal(child.parentOrganization.url, parent.url);
+  assert.match(holding.split("</main>")[0], /Publicly disclosed holdings[\s\S]*href="\/org\/baby-grand-amusements\/"/);
+  assert.ok(holding.includes('href="https://dills122.github.io/shwimp-for-mayor-game-jam/#play/toaster"'));
+  assert.match(gamesDivision.split("</main>")[0], /href="\/org\/trenchcoat-holdings\/"/);
+  for (const page of [holding, gamesDivision]) {
+    const portrait = page.match(/<figure[^>]*>\s*<img [^>]*src="([^"]+)"/)[1];
+    assert.ok(existsSync(new URL("../dist" + portrait, import.meta.url)), portrait);
+  }
+  for (const html of [home, directory]) {
+    for (const slug of ["trenchcoat-holdings", "baby-grand-amusements"]) {
+      assert.ok(html.split("</main>")[0].includes(`href="/org/${slug}/"`));
+    }
+  }
+  const titles = ["shwimpcade", "holiday-game-jam", "sandtable", "sportsball-9000", "random-dungeon-creator", "pokemon-fs"];
+  const ids = titles.map((slug) => `project-${slug}`);
+  assert.deepEqual(collectionIds(gamesDivision), ids);
+  assert.deepEqual(collectionIds(holding), ids);
+  for (const slug of ["shwimp-studios", "shrimpworks"]) {
+    assert.ok(collectionIds(read(`/org/${slug}/index.html`)).every((id) => !ids.includes(id)));
+  }
+  for (const html of [gamesDivision, games, catalog]) {
+    assert.ok(html.includes('href="https://dills122.github.io/shwimpcade/"'));
+  }
+  assert.ok(games.includes('href="/org/baby-grand-amusements/"'));
+});
+
 test("Tadpole leads the homepage and the seasonal shortcut opens the jam", () => {
   const featured = articleIds(home);
   assert.equal(featured[0], "project-tadpole");
@@ -74,7 +129,7 @@ test("Tadpole leads the homepage and the seasonal shortcut opens the jam", () =>
   assert.ok(jamIndex > 0 && jamIndex < 4);
   const intro = home.slice(home.indexOf("<main"), home.indexOf("<article"));
   assert.match(intro, /class="action primary"[^>]*href="#project-tadpole"/);
-  assert.match(intro, /href="\/games\/"[^>]*>.*?Holiday Game Jam/s);
+  assert.match(intro, /href="\/games\/\?collection=holiday-game-jam#library"[^>]*>.*?Holiday Game Jam/s);
   const jam = home.match(/<article [^>]*id="project-holiday-game-jam".*?<\/article>/s)[0];
   assert.match(jam, /<img [^>]*src="\/games\//);
 });
@@ -118,14 +173,14 @@ test("archived projects stay separate from the playable jam games", () => {
   assert.doesNotMatch(games, /github\.io\/random-dungeon-creator/i);
 });
 
-test("the holiday jam stays one eight-game feature linking to the Games tab", () => {
+test("the holiday jam stays one feature linking to the eight-game collection", () => {
   assert.equal(articleIds(catalog).filter((id) => id === "project-holiday-game-jam").length, 1);
-  for (const html of [home, catalog, read("/org/shwimp-studios/index.html")]) {
+  for (const html of [home, catalog, read("/org/baby-grand-amusements/index.html")]) {
     const entry = Array.from(html.matchAll(/<article\b.*?<\/article>/gs))
       .find(([article]) => article.includes("Holiday Game Jam"));
     assert.ok(entry, "Expected the holiday game jam in the project list");
     assert.match(entry[0], /Browse all 8 games/);
-    const link = entry[0].match(/<a [^>]*href="\/games\/"[^>]*>/)[0];
+    const link = entry[0].match(/<a [^>]*href="\/games\/\?collection=holiday-game-jam#library"[^>]*>/)[0];
     assert.doesNotMatch(link, /target="_blank"/);
   }
   assert.match(games, /href="\/games\/" aria-current="page"[^>]*>Games</);
@@ -134,7 +189,7 @@ test("the holiday jam stays one eight-game feature linking to the Games tab", ()
 
 test("the Games overview offers direct play links for the three studio favorites", () => {
   const overview = games.match(/<header [^>]*id="overview".*?<\/header>/s)[0];
-  const picks = Array.from(overview.matchAll(/<a [^>]*href="https:\/\/dills122\.github\.io\/([^/]+)\/"[^>]*>(.*?)<\/a>/gs));
+  const picks = Array.from(overview.matchAll(/<a class="cover" [^>]*href="https:\/\/dills122\.github\.io\/([^/]+)\/"[^>]*>(.*?)<\/a>/gs));
   assert.deepEqual(picks.map(([, slug]) => slug), ["uninstall-wizard", "shwimp-valley", "pulse-drive"]);
   for (const [, slug, link] of picks) {
     assert.ok(articleIds(games).includes(slug));

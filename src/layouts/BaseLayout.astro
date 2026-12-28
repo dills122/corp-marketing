@@ -9,7 +9,7 @@ interface Props {
   canonicalPath: string;
   breadcrumbs?: { name: string; path: string }[];
   collectionItems?: { name: string; path: string; description: string }[];
-  organization?: { name: string; description: string };
+  organization?: { name: string; description: string; parent?: { name: string; slug: string } };
 }
 
 const { title, description, canonicalPath, breadcrumbs = [], collectionItems, organization } = Astro.props;
@@ -69,6 +69,11 @@ const structuredData = {
         name: organization.name,
         description: organization.description,
         url: canonicalUrl.href,
+        parentOrganization: organization.parent && {
+          "@type": "Organization",
+          name: organization.parent.name,
+          url: new URL(`/org/${organization.parent.slug}/`, siteUrl).href,
+        },
       } : { "@id": organizationId },
       primaryImageOfPage: {
         "@type": "ImageObject",
