@@ -176,17 +176,20 @@ const sections = [
   const collection = filters.querySelector("select")!;
   const clear = library.querySelector("button")!;
   const status = library.querySelector('[role="status"]')!;
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: no-preference)");
   const normalize = (value: string) => value.toLowerCase().replace(/['’]/g, "").trim();
   const cards = Array.from(library.querySelectorAll("article"), (element) => ({
     element,
     terms: normalize(element.querySelector("h3")!.textContent + " " + element.querySelector(".label")!.textContent),
   }));
+  const visibleCards = () => cards.filter(({ element }) => !element.hidden);
 
   function update() {
     const query = normalize(search.value);
     let count = 0;
     for (const { element, terms } of cards) {
       const matches = !collection.value || collection.value === element.dataset.collection;
+      element.classList.remove("cover-enter");
       element.hidden = !matches || !terms.includes(query);
       if (!element.hidden) count++;
     }
@@ -220,7 +223,24 @@ const sections = [
     search.focus();
   });
   search.addEventListener("input", update);
-  collection.addEventListener("change", changeCollection);
+  collection.addEventListener("change", () => {
+    const before = visibleCards();
+    changeCollection();
+    if (!motionQuery.matches) return;
+
+    // Only the artwork in changed slots moves. Keep text and play targets still.
+    visibleCards().forEach((card, index) => {
+      if (card !== before[index]) card.element.classList.add("cover-enter");
+    });
+  });
+  function finishCover(event: AnimationEvent) {
+    if (event.animationName === "cover-enter" && event.target instanceof Element) {
+      event.target.closest("article")?.classList.remove("cover-enter");
+    }
+  }
+  library.addEventListener("animationend", finishCover);
+  library.addEventListener("animationcancel", finishCover);
+
   const selected = new URLSearchParams(location.search).get("collection");
   if (selected && Array.from(collection.options).some((option) => option.value === selected)) {
     collection.value = selected;
@@ -404,6 +424,11 @@ const sections = [
   .cover, .browse, .play { transition: background-color var(--motion-fast) var(--ease-standard); }
   .source, .jam h3 a, .back, .project a, .results button { transition: color var(--motion-fast) var(--ease-standard); }
   @media (prefers-reduced-motion: no-preference) {
+    .cover-enter .preview { animation: cover-enter var(--motion-control) var(--ease-out); }
+    @keyframes cover-enter {
+      from { opacity: 0.6; transform: translateY(var(--motion-distance)); }
+    }
+
     .cover, .jam img, .preview { transition: translate var(--motion-control) var(--ease-out), background-color var(--motion-fast) var(--ease-standard); }
     .cover:focus-visible, .jam:focus-within img, article:focus-within .preview,
     :global(html:not([data-scrolling])) :is(.cover:hover, .jam:hover img, article:hover .preview) {
