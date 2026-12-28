@@ -36,6 +36,7 @@
   --text-quote: clamp(2.2rem, 4.6vw, 4.75rem);
   --text-label: 0.75rem;
   --text-label-sm: 0.6875rem;
+  --label-tracking: 0.06em;
   --header-offset: 78px;
   --space-xs: 8px;
   --space-sm: 14px;
@@ -48,9 +49,15 @@
   --motion-slow: 720ms;
   --motion-stagger: 45ms;
   --motion-distance: 12px;
-  --motion-lift: -3px;
+  --motion-step: 3px;
+  --motion-lift: calc(-1 * var(--motion-step));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --feedback-timing: var(--motion-fast) var(--ease-standard);
+  --control-timing: var(--motion-control) var(--ease-out);
+  --art-timing: var(--motion-slow) var(--ease-out);
+  --link-transition: color var(--feedback-timing), border-color var(--feedback-timing),
+    text-decoration-color var(--feedback-timing);
   color: var(--ink);
   background: var(--canvas);
   font-family: var(--font-body);
@@ -82,6 +89,53 @@ body {
   word-spacing: 0.08em;
 }
 
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 900;
+  letter-spacing: -0.07em;
+  line-height: 0.88;
+  text-wrap: balance;
+}
+
+/* The edge labels line up with the page gutter, including the 1px rules. */
+.section-links {
+  display: grid;
+  width: min(100%, var(--max));
+  margin-inline: auto;
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  font-weight: 800;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  border-inline-end: 1px solid var(--divider);
+}
+
+.section-links > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding-inline: calc(var(--gutter) - 1px);
+  border-inline-start: 1px solid var(--divider);
+}
+
+@media (max-width: 1000px) {
+  .section-links { font-size: var(--text-label-sm); }
+  .section-links > a { gap: 8px; }
+}
+
+/* In a single row, keep the outside gutters and give long labels more room. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .section-links > a:not(:first-child) { padding-inline-start: var(--space-sm); }
+  .section-links > a:not(:last-child) { padding-inline-end: var(--space-sm); }
+}
+
+@media (max-width: 760px) {
+  .section-links > a { min-height: 52px; }
+}
+
 ::selection {
   color: var(--paper-strong);
   background: var(--accent);
@@ -107,10 +161,6 @@ a {
   touch-action: manipulation;
 }
 
-:where(a, button):active {
-  translate: 0 1px;
-}
-
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 4px;
@@ -127,17 +177,47 @@ a {
   font-family: var(--font-label);
   font-size: var(--text-label);
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
   transform: translateY(calc(-100% - 24px));
-  transition: transform var(--motion-fast) var(--ease-out);
+  transition: transform var(--control-timing);
 }
 
 .skip-link:focus-visible {
   transform: translateY(0);
 }
 
+[data-arrow] { display: inline-block; }
+
 @media screen and (prefers-reduced-motion: no-preference) {
+  :where(a, button):active {
+    translate: 0 1px;
+  }
+
+  /* Move the glyph independently of its label and any positioning transform. */
+  [data-arrow] { transition: translate var(--control-timing); }
+
+  [data-arrow="right"] { --arrow-offset: var(--motion-step) 0; }
+  [data-arrow="left"] { --arrow-offset: var(--motion-lift) 0; }
+  [data-arrow="up"] { --arrow-offset: 0 var(--motion-lift); }
+  [data-arrow="down"] { --arrow-offset: 0 var(--motion-step); }
+  [data-arrow="up-right"] { --arrow-offset: var(--motion-step) var(--motion-lift); }
+
+  a:focus-visible [data-arrow],
+  html:not([data-scrolling]) a:hover [data-arrow] {
+    translate: var(--arrow-offset);
+  }
+
+  /* Only standalone buttons lift. Stretched links must keep their hit areas. */
+  a[data-lift] {
+    transition: transform var(--control-timing);
+  }
+
+  a[data-lift]:focus-visible,
+  html:not([data-scrolling]) a[data-lift]:hover {
+    transform: translateY(var(--motion-lift));
+  }
+
   /* Keep normal multi-page navigation, with a short native crossfade where supported. */
   @view-transition {
     navigation: auto;

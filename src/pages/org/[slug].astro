@@ -33,7 +33,7 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
       <div class="hero-inner">
         <div class="hero-copy">
           <nav class="lineage" aria-label="Corporate structure">
-            <a class="back-link" href="/org/"><span aria-hidden="true">←</span> All organizations</a>
+            <a class="back-link" href="/org/"><span data-arrow="left" aria-hidden="true">←</span> All organizations</a>
             {org.ancestors.map((owner) => (
               <a class="back-link" href={`/org/${owner.slug}/`}><span aria-hidden="true">/</span> {owner.name}</a>
             ))}
@@ -43,8 +43,8 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
           <p class="lede">{org.overview}</p>
           {org.slug === "baby-grand-amusements" && (
             <div class="arcade-links">
-              <a href={arcadeUrl} target="_blank" rel="noopener noreferrer">Play at Shwimpcade <span aria-hidden="true">↗</span></a>
-              <a href="/games/">Browse games and jams <span aria-hidden="true">→</span></a>
+              <a href={arcadeUrl} target="_blank" rel="noopener noreferrer">Play at Shwimpcade <span data-arrow="up-right" aria-hidden="true">↗</span></a>
+              <a href="/games/">Browse games and jams <span data-arrow="right" aria-hidden="true">→</span></a>
             </div>
           )}
         </div>
@@ -58,7 +58,7 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
                 {org.portrait.caption}
                 {org.portrait.link && (
                   <a href={org.portrait.link.href} target="_blank" rel="noopener noreferrer">
-                    {org.portrait.link.label} <span aria-hidden="true">↗</span>
+                    {org.portrait.link.label} <span data-arrow="up-right" aria-hidden="true">↗</span>
                   </a>
                 )}
               </figcaption>
@@ -77,7 +77,7 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
       <nav class="subsidiaries" aria-labelledby="subsidiaries-title">
         <h2 class="eyebrow" id="subsidiaries-title">{parent ? "Publicly disclosed holdings" : "Direct subsidiaries"}</h2>
         {org.subsidiaries.map((child) => (
-          <a href={`/org/${child.slug}/`}>{child.name} <span aria-hidden="true">→</span></a>
+          <a href={`/org/${child.slug}/`}>{child.name} <span data-arrow="right" aria-hidden="true">→</span></a>
         ))}
       </nav>
     )}
@@ -86,7 +86,7 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
       <div class="section-heading" data-reveal>
         <div>
           <p class="eyebrow">Current work</p>
-          <h2 id="current-title">Current projects</h2>
+          <h2 class="section-title" id="current-title">Current projects</h2>
         </div>
         <p>{org.subsidiaries.length ? `Current work at the subsidiaries of ${org.name}.` : `Released and in-progress work from ${org.name}.`}</p>
       </div>
@@ -108,7 +108,7 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
                 <div class="release-detail">
                   <p>{project.summary}</p>
                   <div class="project-links" aria-label={`${project.name} links`}>
-                    {project.links.map((link) => <ProjectLink {...link} />)}
+                    {project.links.map((link) => <ProjectLink {...link} data-lift />)}
                   </div>
                 </div>
                 <div class="release-mark" aria-hidden="true">{project.name.slice(0, 1)}</div>
@@ -125,7 +125,7 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
       <div class="section-heading compact" data-reveal>
         <div>
           <p class="eyebrow">Archive</p>
-          <h2 id="archive-title">Past projects</h2>
+          <h2 class="section-title" id="archive-title">Past projects</h2>
         </div>
         <p>Older projects and experiments we’ve set aside.</p>
       </div>
@@ -139,7 +139,7 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
                 <div><p>{project.status}</p><h3>{project.name}</h3></div>
                 <p>{project.summary}</p>
                 <div class="project-links compact" aria-label={`${project.name} archive links`}>
-                  {project.links.map((link) => <ProjectLink {...link} />)}
+                  {project.links.map((link) => <ProjectLink {...link} data-lift />)}
                 </div>
               </article>
             ))}
@@ -168,7 +168,7 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
     font-family: var(--font-label);
     font-size: var(--text-label);
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
   }
 
@@ -179,17 +179,15 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
   .hero-copy { display: flex; flex-direction: column; justify-content: center; }
   .lineage, .arcade-links, .subsidiaries { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
   .lineage { margin-bottom: clamp(24px, 4vw, 54px); }
-  .back-link { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; color: var(--org-color); transition: color var(--motion-fast) var(--ease-standard); }
+  .back-link { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; color: var(--org-color); transition: color var(--feedback-timing); }
   .back-link:hover, .back-link:focus-visible { color: var(--accent); }
-  .back-link span { transition: transform var(--motion-fast) var(--ease-out); }
-  .back-link:first-child:is(:hover, :focus-visible) span { transform: translateX(-4px); }
   .arcade-links { margin-top: 24px; }
-  .arcade-links a, .subsidiaries a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+  .arcade-links a, .subsidiaries a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; transition: var(--link-transition); }
   .arcade-links a { color: var(--org-color); }
-  .arcade-links a:hover { color: var(--paper-strong); }
+  .arcade-links a:is(:hover, :focus-visible) { color: var(--paper-strong); }
   .subsidiaries { width: min(100%, var(--max)); margin-inline: auto; padding: 28px var(--gutter) 0; column-gap: 24px; }
   .subsidiaries .eyebrow { margin: 0; }
-  .subsidiaries a:hover { color: var(--accent-dark); }
+  .subsidiaries a:is(:hover, :focus-visible) { color: var(--accent-dark); }
   .eyebrow { margin-bottom: var(--space-md); color: var(--accent-dark); }
   .organization-hero .eyebrow { color: var(--org-color); }
   h1 { max-width: 940px; margin: 0 0 var(--space-md); font-family: var(--font-display); font-weight: 900; font-size: min(var(--text-page), 13vw); letter-spacing: -0.08em; line-height: 0.84; overflow-wrap: anywhere; }
@@ -201,8 +199,10 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
   .identity img { display: block; width: 100%; height: auto; }
   .identity figcaption { margin-top: 10px; font-size: 0.9rem; font-family: var(--font-editorial); }
   .identity figcaption a { display: block; width: fit-content; padding-block: 8px; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
-  .identity > strong { display: grid; flex: 1; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: clamp(9rem, 17vw, 15rem); letter-spacing: -0.12em; line-height: 0.7; transition: transform var(--motion-slow) var(--ease-out); }
-  .identity:hover > strong { transform: scale(1.035) rotate(-2deg); }
+  .identity > strong { display: grid; flex: 1; place-items: center; font-family: var(--font-display); font-weight: 900; font-size: clamp(9rem, 17vw, 15rem); letter-spacing: -0.12em; line-height: 0.7; transition: transform var(--art-timing); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .identity:hover > strong { transform: scale(1.035) rotate(-2deg); }
+  }
   .identity dl { display: grid; grid-template-columns: 1.2fr repeat(2, 0.7fr); margin: 0; padding-top: 18px; border-top: 1px solid var(--ink-deep); }
   .identity dl div { padding-inline: 12px; border-left: 1px solid var(--ink-deep); }
   .identity dl div:first-child { padding-left: 0; border-left: 0; }
@@ -211,13 +211,13 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
 
   .work { padding: var(--section-space) var(--gutter); }
   .section-heading { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.55fr); gap: clamp(40px, 8vw, 118px); align-items: end; margin-bottom: var(--space-xl); }
-  .section-heading h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: var(--text-section); letter-spacing: -0.07em; line-height: 0.88; }
   .section-heading > p { margin: 0; color: var(--ink-soft); font-family: var(--font-editorial); font-size: 1.1rem; }
 
   .release-list { border-top: 1px solid var(--line-strong); }
-  .release { display: grid; grid-template-columns: 84px minmax(300px, 1fr) minmax(300px, 1fr) 120px; gap: clamp(20px, 3vw, 46px); align-items: center; min-height: 220px; padding: clamp(26px, 3.5vw, 42px) 0; border-bottom: 1px solid var(--line-strong); transition: background var(--motion-fast) var(--ease-standard); }
+  .release { display: grid; grid-template-columns: 84px minmax(300px, 1fr) minmax(300px, 1fr) 120px; gap: clamp(20px, 3vw, 46px); align-items: center; min-height: 220px; padding: clamp(26px, 3.5vw, 42px) 0; border-bottom: 1px solid var(--line-strong); transition: background-color var(--feedback-timing); }
   .release > *, .archive-row > * { min-width: 0; }
-  .release:hover { background: color-mix(in srgb, var(--paper-strong) 45%, transparent); }
+  .release:focus-within,
+  :global(html:not([data-scrolling])) .release:hover { background: color-mix(in srgb, var(--paper-strong) 45%, transparent); }
   .release-number { display: grid; align-self: start; gap: 4px; color: var(--ink-soft); }
   .release-number span { color: var(--accent-dark); font-family: var(--font-display); font-weight: 900; font-size: 2rem; letter-spacing: -0.05em; }
   .release-identity > p { margin-bottom: 10px; color: var(--ink-soft); }
@@ -226,13 +226,12 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
   .release-detail > p { max-width: 660px; margin-bottom: var(--space-md); color: var(--ink-soft); }
   .project-links { display: flex; flex-wrap: wrap; gap: 8px; }
   .project-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 11px; border: 1px solid var(--line-strong); }
-  .project-links a { transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-out); }
   .project-links a:hover, .project-links a:focus-visible { color: var(--paper-strong); background: var(--ink-deep); }
-  .project-links a:hover, .project-links a:focus-visible { transform: translateY(var(--motion-lift)); }
-  .project-links a span { transition: transform var(--motion-fast) var(--ease-out); }
-  .project-links a:hover span, .project-links a:focus-visible span { transform: translate(2px, -2px); }
-  .release-mark { display: grid; width: 100px; aspect-ratio: 1; place-items: center; border: 1px solid var(--line-strong); font-family: var(--font-display); font-weight: 900; font-size: 3.4rem; background: var(--reef); transition: transform var(--motion-base) var(--ease-out); }
-  .release:hover .release-mark { transform: rotate(-3deg) scale(1.025); }
+  .release-mark { display: grid; width: 100px; aspect-ratio: 1; place-items: center; border: 1px solid var(--line-strong); font-family: var(--font-display); font-weight: 900; font-size: 3.4rem; background: var(--reef); transition: transform var(--art-timing); }
+  @media (prefers-reduced-motion: no-preference) {
+    .release:focus-within .release-mark,
+    :global(html:not([data-scrolling])) .release:hover .release-mark { transform: rotate(-3deg) scale(1.025); }
+  }
   .release.trove .release-mark { background: var(--trove); }
   .release.kyn .release-mark { background: var(--kyn); }
   .release.waves .release-mark { background: var(--waves); }
@@ -241,8 +240,9 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
   .archive .eyebrow { color: var(--kyn); }
   .archive .section-heading > p { color: rgba(255,255,255,0.62); }
   .archive-list { border-top: 1px solid rgba(255,255,255,0.4); }
-  .archive-row { display: grid; grid-template-columns: 64px minmax(220px, 0.65fr) minmax(300px, 1fr) minmax(150px, 0.45fr); gap: clamp(18px, 3vw, 42px); align-items: center; min-height: 150px; padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,0.4); transition: background var(--motion-fast) var(--ease-standard); }
-  .archive-row:hover { background: rgba(255,255,255,0.035); }
+  .archive-row { display: grid; grid-template-columns: 64px minmax(220px, 0.65fr) minmax(300px, 1fr) minmax(150px, 0.45fr); gap: clamp(18px, 3vw, 42px); align-items: center; min-height: 150px; padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,0.4); transition: background-color var(--feedback-timing); }
+  .archive-row:focus-within,
+  :global(html:not([data-scrolling])) .archive-row:hover { background: rgba(255,255,255,0.035); }
   .archive-row > span, .archive-row > div > p { color: var(--kyn); }
   .archive-row > div > p { margin-bottom: 8px; }
   .archive-row h3 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.8rem, 3.2vw, 2.8rem); letter-spacing: -0.07em; line-height: 0.9; overflow-wrap: anywhere; }

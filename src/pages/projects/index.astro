@@ -1,4 +1,5 @@
 ---
+import "../../styles/catalog.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectLink from "../../components/ProjectLink.astro";
 import { projects } from "../../data/site";
@@ -59,7 +60,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
           </dl>
         </div>
       </div>
-      <nav class="catalog-jump" aria-label="Project catalog sections">
+      <nav class="catalog-jump section-links" aria-label="Project catalog sections">
         {sections.map((section) => (
           <a href={`#${section.id}`}>{section.title} <span>{section.entries.length}</span></a>
         ))}
@@ -76,7 +77,7 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
       <section class={`catalog-section ${section.id}`} id={section.id} aria-labelledby={`${section.id}-title`}>
         <div class="section-intro" data-reveal>
           <p>0{index + 1} · {section.entries.length} projects</p>
-          <h2 id={`${section.id}-title`}>{section.title}</h2>
+          <h2 class="section-title" id={`${section.id}-title`}>{section.title}</h2>
           <span>{section.description}</span>
         </div>
         <div class="project-register">
@@ -111,8 +112,6 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   h1, h2, h3, p, dl, dd { margin-top: 0; }
   h1, h2, h3 { text-wrap: balance; }
 
-  .eyebrow,
-  .catalog-jump,
   .section-intro > p,
   .project-number,
   .project-identity > p,
@@ -121,70 +120,16 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
     font-family: var(--font-label);
     font-size: var(--text-label);
     font-weight: 800;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
   }
 
-  .catalog-hero {
-    color: var(--paper-strong);
-    background: var(--ink-deep);
+  @media (prefers-reduced-motion: no-preference) {
+    .catalog-jump a span { transition: transform var(--control-timing); }
+    .catalog-jump a:is(:hover, :focus-visible) span { transform: translateY(var(--motion-step)); }
   }
 
-  .catalog-hero-inner,
-  .catalog-jump,
-  .catalog-section {
-    width: min(100%, var(--max));
-    margin-inline: auto;
-  }
-
-  .catalog-hero-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(330px, 0.65fr);
-    gap: clamp(44px, 8vw, 120px);
-    align-items: end;
-    padding: clamp(58px, 7vw, 94px) var(--gutter);
-  }
-
-  .eyebrow { margin-bottom: 24px; color: var(--reef); }
-
-  h1 {
-    max-width: 850px;
-    margin-bottom: 0;
-    font-family: var(--font-display); font-weight: 900;
-    font-size: var(--text-page);
-    letter-spacing: -0.075em;
-    line-height: 0.84;
-  }
-
-  .catalog-intro { padding-top: 26px; border-top: 1px solid rgba(255, 255, 255, 0.3); }
-  .catalog-intro > p { margin-bottom: 32px; color: rgba(255, 255, 255, 0.7); font-family: var(--font-editorial); font-size: 1.14rem; line-height: 1.5; }
-  .catalog-intro dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 0; background: rgba(255, 255, 255, 0.32); }
-  .catalog-intro dl div { padding: 12px; background: var(--ink-deep); }
-  .catalog-intro dt { color: rgba(255, 255, 255, 0.55); font-family: var(--font-label); font-size: var(--text-label-sm); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-  .catalog-intro dd { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 1.65rem; line-height: 1.1; }
-
-  .catalog-jump {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    border-top: 1px solid rgba(255, 255, 255, 0.34);
-    border-left: 1px solid rgba(255, 255, 255, 0.34);
-  }
-
-  .catalog-jump a {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
-    min-height: 58px;
-    padding: 16px var(--gutter);
-    border-right: 1px solid rgba(255, 255, 255, 0.34);
-    transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard);
-  }
-
-  .catalog-jump a:hover, .catalog-jump a:focus-visible { color: var(--ink-deep); background: var(--reef); }
-  .catalog-jump a span { transition: transform var(--motion-fast) var(--ease-out); }
-  .catalog-jump a:hover span, .catalog-jump a:focus-visible span { transform: translateX(4px); }
-
-  .catalog-section { padding: var(--section-space) var(--gutter); }
+  .catalog-section { width: min(100%, var(--max)); margin-inline: auto; padding: var(--section-space) var(--gutter); }
   .catalog-section + .catalog-section { padding-top: 0; }
 
   .section-intro {
@@ -196,7 +141,6 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   }
 
   .section-intro > p { margin: 0; color: var(--accent-dark); }
-  .section-intro h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: var(--text-section); letter-spacing: -0.07em; line-height: 0.86; }
   .section-intro > span { max-width: 520px; color: var(--ink-soft); font-family: var(--font-editorial); font-size: 1.06rem; }
 
   .project-register { border-top: 2px solid var(--ink-deep); }
@@ -208,12 +152,15 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
     gap: clamp(22px, 4vw, 58px);
     padding: 27px 0;
     border-bottom: 1px solid var(--line-strong);
-    transition: background var(--motion-fast) var(--ease-standard);
+    transition: background-color var(--feedback-timing);
   }
 
   .project-row > * { min-width: 0; }
 
-  .project-row:hover { background: color-mix(in srgb, var(--project-color) 10%, transparent); }
+  .project-row:focus-within,
+  :global(html:not([data-scrolling])) .project-row:hover {
+    background: color-mix(in srgb, var(--project-color) 10%, transparent);
+  }
 
   .project-row.trove { --project-color: var(--trove); }
   .project-row.kyn { --project-color: var(--kyn); }
@@ -221,20 +168,22 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
 
   .project-number { margin: 0; color: var(--accent-dark); }
   .project-identity > p { margin-bottom: 8px; color: var(--ink-soft); }
-  .project-identity h3 { margin: 0 0 9px; font-family: var(--font-display); font-weight: 900; font-size: clamp(2rem, 3.1vw, 3.5rem); letter-spacing: -0.075em; line-height: 0.86; overflow-wrap: anywhere; transition: transform var(--motion-fast) var(--ease-out); }
-  .project-row:hover .project-identity h3 { transform: translateX(4px); }
+  .project-identity h3 { margin: 0 0 9px; font-family: var(--font-display); font-weight: 900; font-size: clamp(2rem, 3.1vw, 3.5rem); letter-spacing: -0.075em; line-height: 0.86; overflow-wrap: anywhere; transition: transform var(--control-timing); }
+  @media (prefers-reduced-motion: no-preference) {
+    .project-row:focus-within .project-identity h3,
+    :global(html:not([data-scrolling])) .project-row:hover .project-identity h3 {
+      transform: translateX(var(--motion-step));
+    }
+  }
   .project-identity > strong { display: inline-block; padding: 4px 7px; color: var(--ink-deep); background: var(--project-color); }
   .project-description p { margin-bottom: 0; color: var(--ink-soft); }
   .project-description .project-kicker { margin-bottom: 10px; color: var(--ink-deep); font-family: var(--font-editorial); font-size: 1.15rem; font-weight: 700; line-height: 1.3; }
   .project-links { display: flex; flex-direction: column; align-items: flex-start; padding-inline-end: 16px; }
-  .project-links a { display: inline-flex; justify-content: space-between; gap: 18px; width: 100%; min-height: 38px; padding: 8px 0; border-bottom: 1px solid var(--line); transition: color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard); }
+  .project-links a { display: inline-flex; justify-content: space-between; gap: 18px; width: 100%; min-height: 38px; padding: 8px 0; border-bottom: 1px solid var(--line); transition: var(--link-transition); }
   .project-links a:hover, .project-links a:focus-visible { color: var(--accent-dark); border-color: var(--accent); }
-  .project-links a span { transition: transform var(--motion-fast) var(--ease-out); }
-  .project-links a:hover span, .project-links a:focus-visible span { transform: translate(3px, -3px); }
   .archive .project-row { padding-block: 22px; }
 
   @media (max-width: 1000px) {
-    .catalog-hero-inner { grid-template-columns: minmax(0, 1fr); }
     .section-intro { grid-template-columns: 130px 1fr; }
     .section-intro > span { grid-column: 2; }
     .project-row { grid-template-columns: 52px minmax(190px, 0.72fr) minmax(0, 1fr); }
@@ -243,14 +192,6 @@ const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll("
   }
 
   @media (max-width: 760px) {
-    .catalog-hero-inner { gap: 30px; padding-top: 42px; padding-bottom: 38px; }
-    .eyebrow { margin-bottom: 17px; }
-    h1 { font-size: clamp(3rem, 15vw, 4.7rem); }
-    .catalog-intro { padding-top: 20px; }
-    .catalog-intro > p { margin-bottom: 23px; font-size: 1rem; }
-    .catalog-jump { grid-template-columns: 1fr 1fr; }
-    .catalog-jump a { min-height: 52px; padding: 13px 12px; gap: 8px; }
-    .catalog-jump a:last-child { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, 0.34); }
     .catalog-section { padding-top: 48px; padding-bottom: 48px; }
     .section-intro { grid-template-columns: 1fr; gap: 9px; margin-bottom: 26px; }
     .section-intro > span { grid-column: auto; font-size: 1rem; }

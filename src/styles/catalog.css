@@ -1,0 +1,101 @@
+/* Shared by the Projects and Open Source catalogs. */
+.catalog-hero {
+  --divider: color-mix(in srgb, var(--paper-strong) 32%, var(--ink-deep));
+  --hero-muted: color-mix(in srgb, var(--paper-strong) 72%, var(--ink-deep));
+  color: var(--paper-strong);
+  background: var(--ink-deep);
+}
+
+.catalog-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(330px, 0.65fr);
+  gap: clamp(44px, 8vw, 120px);
+  align-items: end;
+  width: min(100%, var(--max));
+  margin-inline: auto;
+  padding: clamp(58px, 7vw, 94px) var(--gutter);
+}
+
+.catalog-hero .eyebrow,
+.catalog-intro dt {
+  font-family: var(--font-label);
+  font-weight: 800;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.catalog-hero .eyebrow {
+  margin-bottom: var(--space-md);
+  color: var(--reef);
+  font-size: var(--text-label);
+}
+
+.catalog-hero h1 {
+  margin-bottom: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: var(--text-page);
+  letter-spacing: -0.075em;
+  line-height: 0.84;
+}
+
+.catalog-intro {
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--divider);
+  color: var(--hero-muted);
+}
+
+.catalog-intro > p {
+  margin-bottom: 32px;
+  font-family: var(--font-editorial);
+  font-size: 1.14rem;
+  line-height: 1.5;
+}
+
+.catalog-intro dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  background: var(--divider);
+}
+
+.catalog-intro dl div { padding: 12px; background: var(--ink-deep); }
+.catalog-intro dt { font-size: var(--text-label-sm); }
+.catalog-intro dd {
+  margin: 0;
+  color: var(--paper-strong);
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.catalog-hero .section-links {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--divider);
+}
+
+.catalog-hero .section-links a { justify-content: space-between; }
+.catalog-hero .section-links a:is(:hover, :focus-visible) {
+  color: var(--ink-deep);
+  background: var(--reef);
+}
+
+@media (max-width: 1000px) {
+  .catalog-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .catalog-intro { max-width: 650px; }
+}
+
+@media (max-width: 760px) {
+  .catalog-hero-inner { padding-block: 42px 38px; }
+  .catalog-hero .eyebrow { margin-bottom: 18px; }
+  .catalog-hero h1 { font-size: clamp(3rem, 15vw, 4.7rem); }
+  .catalog-intro { padding-top: 20px; }
+  .catalog-intro > p { margin-bottom: var(--space-md); font-size: 1rem; }
+  .catalog-intro dl div { padding-inline: clamp(6px, 2vw, 12px); }
+  .catalog-hero .section-links { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalog-hero .section-links a:nth-child(n + 3) { border-top: 1px solid var(--divider); }
+  .catalog-hero .section-links a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
