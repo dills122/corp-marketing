@@ -78,6 +78,16 @@ test("the homepage nests Baby Grand under its holding company", () => {
   assert.ok(studio.includes('href="/org/"'));
 });
 
+test("each studio branch reveals as one unit, including its subsidiaries", () => {
+  const divisions = home.match(/<div class="divisions"[^>]*>.*?<\/section>/s)[0];
+  assert.doesNotMatch(divisions, /<(?:div|ul)\b[^>]*\bdata-reveal\b/);
+  const rows = Array.from(divisions.matchAll(/<li\b([^>]*)>\s*<a [^>]*href="(\/org\/[^"]+)"/g));
+  assert.ok(rows.length > 1);
+  for (const [, attributes, href] of rows) {
+    assert.equal(/\bdata-reveal\b/.test(attributes), href !== "/org/baby-grand-amusements/", href);
+  }
+});
+
 test("catalog groups match the homepage, directory and structured data", () => {
   const sections = Array.from(catalog.matchAll(/<section [^>]*\bid="([^"]+)"[^>]*>(.*?)<\/section>/gs));
   assert.deepEqual(sections.map(([, id]) => id), ["current", "more", "archive"]);

@@ -13,7 +13,7 @@ const Heading = nested ? "h4" : "h3";
 
 <ul class:list={["organizations", { nested }]} role="list" aria-label={`Subsidiaries of ${parent.name}`}>
   {children.map((org) => (
-    <li>
+    <li data-reveal={nested ? undefined : ""}>
       <a class="division-card" style={`--division-color: var(--${org.accent})`} href={`/org/${org.slug}/`}>
         <span>{org.number}</span>
         <p>{org.role}</p>
@@ -63,7 +63,6 @@ const Heading = nested ? "h4" : "h3";
   small b { display: block; margin-bottom: 4px; color: var(--division-color); }
   .division-card > strong { display: flex; justify-content: space-between; gap: 18px; padding-bottom: 7px; border-bottom: 1px solid currentColor; }
   strong b { transition: transform var(--motion-fast) var(--ease-out); }
-  .division-card:is(:hover, :focus-visible) strong b { transform: translate(3px, -3px); }
 
   .division-card:has(+ .nested) { position: relative; }
   .division-card:has(+ .nested)::after {
@@ -93,12 +92,14 @@ const Heading = nested ? "h4" : "h3";
   .nested .name { font-size: min(2.2rem, 2.7vw); }
 
   /* Switch ink and background together. A crossfade loses contrast halfway through. */
-  .division-card:is(:hover, :focus-visible) {
+  .division-card:focus-visible,
+  :global(html:not([data-scrolling])) .division-card:hover {
     color: var(--ink-deep);
     background-color: var(--division-color);
+    & :is(p, small, small b) { color: inherit; }
+    &::after { border-left-color: currentColor; }
+    & strong b { transform: translate(3px, -3px); }
   }
-  .division-card:is(:hover, :focus-visible) :is(p, small, small b) { color: inherit; }
-  .division-card:is(:hover, :focus-visible)::after { border-left-color: currentColor; }
   .division-card:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
 
   @media (max-width: 1200px) {

@@ -112,7 +112,7 @@ const orgCards = ecosystem.map((org) => {
   .directory-heading > p { margin: 0; color: var(--ink-soft); font-family: var(--font-editorial); font-size: 1.1rem; }
 
   .organization-list { border-top: 1px solid var(--line-strong); }
-  .organization { position: relative; display: grid; grid-template-columns: 100px minmax(260px, 1.2fr) minmax(260px, 0.8fr) 150px; gap: clamp(20px, 3vw, 48px); align-items: center; min-height: 210px; padding: clamp(24px, 3vw, 38px) 64px clamp(24px, 3vw, 38px) 16px; border-bottom: 1px solid var(--line-strong); transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+  .organization { position: relative; display: grid; grid-template-columns: 100px minmax(260px, 1.2fr) minmax(260px, 0.8fr) 150px; gap: clamp(20px, 3vw, 48px); align-items: center; min-height: 210px; padding: clamp(24px, 3vw, 38px) 64px clamp(24px, 3vw, 38px) 16px; border-bottom: 1px solid var(--line-strong); }
   .organization > * { min-width: 0; }
   .org-number { display: grid; align-self: start; gap: 6px; color: var(--ink-soft); }
   .org-number span { color: var(--accent-dark); font-family: var(--font-display); font-weight: 900; font-size: 2rem; letter-spacing: -0.05em; }
@@ -125,11 +125,16 @@ const orgCards = ecosystem.map((org) => {
   dt { color: var(--ink-soft); }
   dd { margin: 4px 0 0; font-family: var(--font-display); font-weight: 900; font-size: 2rem; line-height: 1; }
   .org-arrow { position: absolute; right: 20px; top: 50%; font-size: 1.4rem; transform: translateY(-50%); transition: transform var(--motion-fast) var(--ease-out); }
-  .organization:hover, .organization:focus-visible { color: var(--paper-strong); background: var(--ink-deep); }
-  .organization:hover .org-description, .organization:focus-visible .org-description, .organization:hover .org-number, .organization:focus-visible .org-number, .organization:hover dt, .organization:focus-visible dt { color: rgba(255,255,255,0.66); }
-  .organization:hover .org-number span, .organization:focus-visible .org-number span { color: var(--accent); }
-  .organization:hover .org-name > p, .organization:focus-visible .org-name > p { transform: translateX(6px); }
-  .organization:hover .org-arrow, .organization:focus-visible .org-arrow { transform: translate(4px, calc(-50% - 4px)); }
+  /* Keep text and background in sync. Only the initial and arrow move. */
+  .organization:focus-visible,
+  :global(html:not([data-scrolling])) .organization:hover {
+    color: var(--paper-strong);
+    background: var(--ink-deep);
+    & :is(.org-description, .org-number, dt) { color: rgba(255,255,255,0.66); }
+    & .org-number span { color: var(--accent); }
+    & .org-name > p { transform: translateX(6px); }
+    & .org-arrow { transform: translate(4px, calc(-50% - 4px)); }
+  }
   .org-description strong { display: block; margin-bottom: 6px; }
 
   @media (max-width: 1100px) {

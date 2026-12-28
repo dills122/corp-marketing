@@ -192,7 +192,9 @@ const structuredData = {
           lastScrollY = window.scrollY;
           lastScrollTime = now;
 
-          if (hoverQuery.matches) root.dataset.scrolling = "true";
+          if (hoverQuery.matches && !root.dataset.scrolling) {
+            root.dataset.scrolling = "true";
+          }
           window.clearTimeout(scrollIdleTimer);
           scrollIdleTimer = window.setTimeout(() => {
             scrollSpeed = 0;
@@ -207,43 +209,36 @@ const structuredData = {
         "IntersectionObserver" in window &&
         revealItems.length > 0
       ) {
-        document.documentElement.dataset.motion = "ready";
+        // Start just offscreen. Never fade out content already in view, including
+        // restored scroll positions, search results and fragment destinations.
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const item = entry.target;
+              observer.unobserve(item);
+              if (
+                !motionQuery.matches ||
+                scrollSpeed > FAST_SCROLL ||
+                entry.boundingClientRect.top < window.innerHeight ||
+                item.matches(":target, :focus-within")
+              ) continue;
 
-        const observeReveals = (
-          items: NodeListOf<HTMLElement>,
-          rootMargin: string,
-        ) => {
-          const observer = new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                if (scrollSpeed > FAST_SCROLL) {
-                  entry.target.classList.add("is-instant");
-                }
-                entry.target.classList.add("is-visible");
-                observer.unobserve(entry.target);
-              }
-            },
-            { rootMargin, threshold: 0 },
-          );
+              item.classList.add("is-revealing");
+            }
+          },
+          { rootMargin: "0px 0px 32px" },
+        );
+        revealItems.forEach((item) => observer.observe(item));
 
-          items.forEach((item) => observer.observe(item));
+        // A filtered game can be hidden and shown again. Don't replay its entrance.
+        const finishReveal = (event: AnimationEvent) => {
+          if (event.animationName === "reveal-in" && event.target instanceof Element) {
+            event.target.classList.remove("is-revealing");
+          }
         };
-
-        requestAnimationFrame(() => {
-          observeReveals(
-            document.querySelectorAll<HTMLElement>(
-              "[data-reveal]:not([data-reveal-early])",
-            ),
-            "0px 0px -3%",
-          );
-          observeReveals(
-            document.querySelectorAll<HTMLElement>("[data-reveal-early]"),
-            "0px 0px 18%",
-          );
-        });
-      } else {
-        revealItems.forEach((item) => item.classList.add("is-visible"));
+        document.addEventListener("animationend", finishReveal);
+        document.addEventListener("animationcancel", finishReveal);
       }
     </script>
   </body>

@@ -59,7 +59,7 @@ const contributionYears = (dates: string[]) => {
 
     <div class="contribution-register">
       {openSourceProjects.map((project) => (
-        <section class="contribution-project" id={project.slug} aria-labelledby={`${project.slug}-title`}>
+        <section class="contribution-project" id={project.slug} aria-labelledby={`${project.slug}-title`} data-reveal>
           <div class="project-identity">
             <p class="project-kind">{project.kind}</p>
             <h2 id={`${project.slug}-title`}>{project.name}</h2>
@@ -150,7 +150,7 @@ const contributionYears = (dates: string[]) => {
   .project-index a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 16px var(--gutter); border-right: 1px solid var(--hero-line); white-space: nowrap; }
   .project-index a:hover, .project-index a:focus-visible { color: var(--ink-deep); background: var(--reef); }
   .project-index span { transition: transform var(--motion-fast) var(--ease-out); }
-  .project-index a:hover span { transform: translateY(3px); }
+  .project-index a:is(:hover, :focus-visible) span { transform: translateY(3px); }
   .provenance { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); padding: var(--space-lg) var(--gutter); color: var(--ink-soft); font-size: 0.85rem; }
   .provenance p { margin-bottom: 0; }
   .provenance a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
@@ -160,6 +160,7 @@ const contributionYears = (dates: string[]) => {
     gap: clamp(32px, 6vw, 88px); padding: var(--space-lg) 16px var(--space-lg) 0;
     border-bottom: 1px solid var(--line-strong);
     scroll-margin-top: 16px;
+    transition: background-color var(--motion-fast) var(--ease-standard);
   }
   .contribution-project:first-child { border-top: 2px solid var(--ink-deep); }
   .contribution-project:hover, .contribution-project:focus-within { background: color-mix(in srgb, var(--reef) 10%, transparent); }
@@ -175,8 +176,25 @@ const contributionYears = (dates: string[]) => {
   summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); min-height: 48px; cursor: pointer; list-style: none; white-space: nowrap; }
   summary::-webkit-details-marker { display: none; }
   summary:hover, summary:focus-visible, .provenance a:hover, .provenance a:focus-visible { color: var(--accent-dark); }
-  .detail-indicator::before { content: "+"; font-size: 1.3rem; }
-  details[open] .detail-indicator::before { content: "−"; }
+  summary, .pr-list a, .continuation-link { transition: color var(--motion-fast) var(--ease-standard); }
+  .detail-indicator { display: grid; place-items: center; width: 14px; height: 14px; }
+  .detail-indicator::before, .detail-indicator::after {
+    content: ""; grid-area: 1 / 1; width: 100%; border-top: 2px solid currentColor;
+  }
+  .detail-indicator::after { transform: rotate(90deg); transition: transform var(--motion-control) var(--ease-out); }
+  details[open] .detail-indicator::after { transform: rotate(0); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      details::details-content {
+        interpolate-size: allow-keywords;
+        height: 0;
+        overflow: clip;
+        overflow-clip-margin: 8px;
+        transition: height var(--motion-control) var(--ease-out), content-visibility var(--motion-control) allow-discrete;
+      }
+      details[open]::details-content { height: auto; }
+    }
+  }
   .pr-list { padding: 0; margin: 0; list-style: none; }
   .pr-list li { padding-block: var(--space-sm); border-top: 1px solid var(--line); }
   .pr-list a { display: grid; gap: 5px; padding-block: 4px; }
@@ -215,6 +233,6 @@ const contributionYears = (dates: string[]) => {
   }
   @media (prefers-reduced-motion: reduce) {
     .project-index span { transition: none; }
-    .project-index a:hover span { transform: none; }
+    .project-index a:is(:hover, :focus-visible) span { transform: none; }
   }
 </style>
