@@ -1,12 +1,11 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { ecosystem, projects } from "../../data/site";
+import { ecosystem, projectsFor } from "../../data/site";
 
-const orgCards = ecosystem.map((org, index) => {
-  const orgProjects = org.name === "Lady International" ? projects : projects.filter((project) => project.division === org.name);
+const orgCards = ecosystem.map((org) => {
+  const orgProjects = projectsFor(org);
   return {
     ...org,
-    number: String(index + 1).padStart(2, "0"),
     currentCount: orgProjects.filter((project) => project.phase !== "past").length,
     pastCount: orgProjects.filter((project) => project.phase === "past").length,
   };
@@ -15,7 +14,7 @@ const orgCards = ecosystem.map((org, index) => {
 
 <BaseLayout
   title="Organizations | Shwimp Studios"
-  description="The parent organization and working divisions behind Shwimp Studios."
+  description="Lady International, Trenchcoat Holdings and the five operating divisions behind Shwimp Studios."
   canonicalPath="/org/"
   breadcrumbs={[{ name: "Organizations", path: "/org/" }]}
   collectionItems={ecosystem.map((org) => ({
@@ -32,10 +31,10 @@ const orgCards = ecosystem.map((org, index) => {
         <h1 id="directory-title">How the studio is organized.</h1>
         <div class="hero-note">
           <p>
-            Lady International is the parent organization. The four divisions below group the games, apps, developer tools,
-            published material, and market research.
+            Lady International oversees five operating divisions. It owns four directly and a fifth,
+            Baby Grand Amusements, through Trenchcoat Holdings.
           </p>
-          <span>Products · Engineering · Publishing · Markets</span>
+          <span>Products · Engineering · Publishing · Markets · Games</span>
         </div>
       </div>
     </header>
@@ -44,21 +43,24 @@ const orgCards = ecosystem.map((org, index) => {
       <div class="directory-heading" data-reveal>
         <div>
           <p class="eyebrow">Studio directory</p>
-          <h2 id="family-title">Browse by division.</h2>
+          <h2 id="family-title">Organizations.</h2>
         </div>
-        <p>Project counts include current work and the archive.</p>
+        <p>Each company’s totals include projects at its subsidiaries.</p>
       </div>
 
       <div class="organization-list">
         {
-          orgCards.map((org, index) => (
-            <a class={`organization org-${index}`} href={`/org/${org.slug}/`} data-reveal>
+          orgCards.map((org) => (
+            <a class="organization" style={`--org-color: var(--${org.accent})`} href={`/org/${org.slug}/`} data-reveal>
               <div class="org-number"><span>{org.number}</span><small>{org.role}</small></div>
               <div class="org-name">
-                <p>{org.name.slice(0, 1)}</p>
+                <p aria-hidden="true">{org.name.slice(0, 1)}</p>
                 <h3>{org.name}</h3>
               </div>
-              <p class="org-description">{org.description}</p>
+              <div class="org-description">
+                {org.ancestors.length > 1 && <strong>Subsidiary of {org.ancestors.at(-1)?.name}</strong>}
+                {org.description}
+              </div>
               <dl>
                 <div><dt>Current</dt><dd>{org.currentCount}</dd></div>
                 <div><dt>Past</dt><dd>{org.pastCount}</dd></div>
@@ -106,16 +108,16 @@ const orgCards = ecosystem.map((org, index) => {
   .directory { padding: var(--section-space) var(--gutter); }
   .directory .eyebrow { color: var(--accent-dark); }
   .directory-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 0.5fr); gap: clamp(40px, 8vw, 110px); align-items: end; margin-bottom: var(--space-xl); }
-  .directory-heading h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: var(--text-section); letter-spacing: -0.07em; line-height: 0.88; }
+  .directory-heading h2 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: min(var(--text-section), 12vw); letter-spacing: -0.07em; line-height: 0.88; }
   .directory-heading > p { margin: 0; color: var(--ink-soft); font-family: var(--font-editorial); font-size: 1.1rem; }
 
   .organization-list { border-top: 1px solid var(--line-strong); }
-  .organization { position: relative; display: grid; grid-template-columns: 100px minmax(260px, 1.2fr) minmax(260px, 0.8fr) 125px; gap: clamp(20px, 3vw, 48px); align-items: center; min-height: 210px; padding: clamp(24px, 3vw, 38px) 64px clamp(24px, 3vw, 38px) 16px; border-bottom: 1px solid var(--line-strong); transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
+  .organization { position: relative; display: grid; grid-template-columns: 100px minmax(260px, 1.2fr) minmax(260px, 0.8fr) 150px; gap: clamp(20px, 3vw, 48px); align-items: center; min-height: 210px; padding: clamp(24px, 3vw, 38px) 64px clamp(24px, 3vw, 38px) 16px; border-bottom: 1px solid var(--line-strong); transition: color var(--motion-fast) var(--ease-standard), background var(--motion-fast) var(--ease-standard); }
   .organization > * { min-width: 0; }
   .org-number { display: grid; align-self: start; gap: 6px; color: var(--ink-soft); }
   .org-number span { color: var(--accent-dark); font-family: var(--font-display); font-weight: 900; font-size: 2rem; letter-spacing: -0.05em; }
   .org-name { position: relative; min-height: 120px; display: flex; align-items: center; }
-  .org-name > p { position: absolute; z-index: 0; margin: 0; color: var(--reef); font-family: var(--font-display); font-weight: 900; font-size: 8rem; line-height: 0.7; opacity: 0.55; transition: transform var(--motion-slow) var(--ease-out); }
+  .org-name > p { position: absolute; z-index: 0; margin: 0; color: var(--org-color); font-family: var(--font-display); font-weight: 900; font-size: 8rem; line-height: 0.7; opacity: 0.55; transition: transform var(--motion-slow) var(--ease-out); }
   .org-name h3 { position: relative; z-index: 1; margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(2.125rem, 3.8vw, 3.5rem); letter-spacing: -0.075em; line-height: 0.86; overflow-wrap: anywhere; }
   .org-description { margin: 0; color: var(--ink-soft); }
   .organization dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 0; }
@@ -128,10 +130,7 @@ const orgCards = ecosystem.map((org, index) => {
   .organization:hover .org-number span, .organization:focus-visible .org-number span { color: var(--accent); }
   .organization:hover .org-name > p, .organization:focus-visible .org-name > p { transform: translateX(6px); }
   .organization:hover .org-arrow, .organization:focus-visible .org-arrow { transform: translate(4px, calc(-50% - 4px)); }
-  .org-1 .org-name > p { color: var(--trove); }
-  .org-2 .org-name > p { color: var(--kyn); }
-  .org-3 .org-name > p { color: var(--media); }
-  .org-4 .org-name > p { color: var(--venture); }
+  .org-description strong { display: block; margin-bottom: 6px; }
 
   @media (max-width: 1100px) {
     .organization { grid-template-columns: 90px minmax(200px, 0.8fr) minmax(260px, 1fr); }
@@ -140,14 +139,14 @@ const orgCards = ecosystem.map((org, index) => {
 
   @media (max-width: 820px) {
     .hero-note, .directory-heading { grid-template-columns: 1fr; }
-    .organization { grid-template-columns: 70px 1fr; padding-right: 48px; }
+    .organization { grid-template-columns: 90px minmax(0, 1fr); padding-right: 48px; }
     .org-name { min-height: 110px; }
     .org-name > p { font-size: 7rem; }
     .org-description, .organization dl { grid-column: 2; }
     .organization dl { max-width: 220px; }
   }
 
-  @media (max-width: 420px) {
+  @media (max-width: 480px) {
     .organization { grid-template-columns: 1fr; padding-left: 10px; }
     .org-number, .org-description, .organization dl { grid-column: 1; }
     .org-name { min-height: 96px; }

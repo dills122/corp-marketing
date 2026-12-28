@@ -40,6 +40,12 @@ Preview the production build locally:
 npm run preview
 ```
 
+To check the homepage organization list, open `/#ecosystem`. Hover over
+Trenchcoat Holdings and then Baby Grand Amusements. Move the pointer away
+and repeat with keyboard focus. The active row should show dark text on blue
+for Trenchcoat or gold for Baby Grand, with an inset outline for keyboard focus.
+The other row should stay readable on its dark background.
+
 ## Project Structure
 
 ```text
@@ -71,6 +77,17 @@ notes](docs/content-refresh-2026-10.md) cover the open-source page. The
 [December 2026 refresh notes](docs/content-refresh-2026-12.md) cover the current
 lineup and game jam.
 
+Set each organization’s `parent` to its immediate owner’s slug in
+`src/data/site.ts`. Lady International is the root. Assign each project to one
+operating division. The directory and organization pages include projects from
+all subsidiaries, so Baby Grand Amusements projects also appear under Trenchcoat
+Holdings and Lady International. The homepage uses the same parent links to
+nest each subsidiary inside its owner’s entry.
+
+The [Shwimpcade arcade](https://dills122.github.io/shwimpcade/) maintains
+the full library separately. Update `arcadeUrl` in `src/data/site.ts` if the
+arcade moves. The studio’s Games page curates a selection from that library.
+
 To add a browser game, choose its collection in `src/data/games.ts` and place
 a WebP preview in `public/games/`. Give each game a unique, stable slug for
 links like `/games/#shwimp-valley`. The `browserGame` helper defaults to a
@@ -80,7 +97,9 @@ and play path for games that share a jam site. Verify both public URLs.
 Add a jam to `jams` with its cover, description, games and optional public site.
 Visitors can share a filter with `/games/?collection=lunch-break-jam#library`.
 The `games` export is the original Holiday Game Jam. Its eight entries count
-as one catalog project. Other collections only affect the Games page.
+as one catalog project. The homepage and catalog shortcuts open
+`/games/?collection=holiday-game-jam#library` directly. Other collections only
+affect the Games page.
 
 Local play uses existing catalog entries selected in `src/pages/games/index.astro`.
 For archived game projects, set `phase: "past"` and `gameArchive: true` in

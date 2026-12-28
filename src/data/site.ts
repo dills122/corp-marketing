@@ -1,27 +1,35 @@
 import { games } from "./games";
 
-export const ecosystem = [
+export const arcadeUrl = "https://dills122.github.io/shwimpcade/";
+
+const organizations = [
   {
     name: "Lady International",
     slug: "lady-international",
+    parent: null,
+    accent: "reef",
     role: "Parent organization",
     description:
-      "The parent organization for Shwimp Studios and its divisions.",
+      "The parent organization for Shwimp Studios and the rest of the group.",
     overview:
-      "Lady International brings the studio’s divisions together. Their projects range from everyday apps to publishing and market research.",
+      "Catherine chairs Lady International. Four divisions report to her directly. The fifth, Baby Grand Amusements, reports through Trenchcoat Holdings at her express request.",
   },
   {
     name: "Shwimp Studios",
     slug: "shwimp-studios",
+    parent: "lady-international",
+    accent: "trove",
     role: "Products",
     description:
-      "Browser games, football history and tools for the web.",
+      "Web apps, football history and everyday tools.",
     overview:
-      "Shwimp Studios makes games and web apps. You can take a shift at Shwimp’s bakery, trace a football club’s history or see how a website looked on an early mobile phone.",
+      "Shwimp Studios builds apps for the web. Trace a football club’s history with Footy Stats or see how a website looked on an early mobile phone with Waves.",
   },
   {
     name: "Shrimpworks",
     slug: "shrimpworks",
+    parent: "lady-international",
+    accent: "kyn",
     role: "Engineering",
     description:
       "Developer tools, AI coding workflows, libraries, and infrastructure.",
@@ -31,6 +39,8 @@ export const ecosystem = [
   {
     name: "Wimpy Productions",
     slug: "wimpy-productions",
+    parent: "lady-international",
+    accent: "media",
     role: "Publishing",
     description:
       "Documentation, blogs, datasets, and project publishing.",
@@ -40,13 +50,80 @@ export const ecosystem = [
   {
     name: "Noodle Ventures",
     slug: "noodle-ventures",
+    parent: "lady-international",
+    accent: "venture",
     role: "Markets",
     description:
       "Market software, trading simulations, and finance-related research.",
     overview:
       "Noodle Ventures is home to Reef, a simulated stock exchange where you can follow an order from submission through a trade and replay the same session.",
   },
+  {
+    name: "Trenchcoat Holdings",
+    slug: "trenchcoat-holdings",
+    parent: "lady-international",
+    accent: "waves",
+    role: "Holdings",
+    description: "A holding company for certain assets, including Baby Grand Amusements.",
+    overview:
+      "When the arcade lease called for one adult signature, Catherine produced a trench coat. She took the bottom, Serena worked the sleeves and Cynthia wore the hat. The incorporation papers were already in the pocket.",
+    portrait: {
+      src: "/trenchcoat-board.webp",
+      width: 800,
+      height: 534,
+      alt: "The three cats sharing a yellow trench coat at a press conference.",
+      caption: "Board of directors, pictured in full.",
+      link: {
+        label: "Play One (1) Adult",
+        href: "https://dills122.github.io/shwimp-for-mayor-game-jam/#play/toaster",
+      },
+    },
+  },
+  {
+    name: "Baby Grand Amusements",
+    slug: "baby-grand-amusements",
+    parent: "trenchcoat-holdings",
+    accent: "trove",
+    role: "Games",
+    description: "The studio’s games, game jams and free browser arcade, Shwimpcade.",
+    overview:
+      "Baby Grand Amusements runs Shwimpcade and hosts the studio’s game jams. We named it after Serena, our intern, known around the office as The Baby. Catherine approved one quarter of funding. Serena batted it under the fridge. D.\u00a0Steele set every machine to free play.",
+    portrait: {
+      src: "/games/shwimpcade.webp",
+      width: 1400,
+      height: 788,
+      alt: "Shwimp, Catherine and Serena on the rooftops of Port Marzipan.",
+      caption: "The Ninth Life, now playing at Shwimpcade",
+    },
+  },
 ];
+
+type Organization = (typeof organizations)[number];
+
+function ancestorsOf(org: Organization) {
+  const ancestors: Organization[] = [];
+  while (org.parent) {
+    const parent = organizations.find((item) => item.slug === org.parent);
+    if (!parent || ancestors.includes(parent)) throw new Error(`Invalid parent for ${org.name}`);
+    ancestors.unshift(parent);
+    org = parent;
+  }
+  return ancestors;
+}
+
+export const ecosystem = organizations.map((org, index) => ({
+  ...org,
+  number: String(index + 1).padStart(2, "0"),
+  ancestors: ancestorsOf(org),
+  subsidiaries: organizations.filter((item) => item.parent === org.slug),
+}));
+
+export function projectsFor(org: (typeof ecosystem)[number]) {
+  const divisions = ecosystem
+    .filter((item) => item.slug === org.slug || item.ancestors.some((parent) => parent.slug === org.slug))
+    .map((item) => item.name);
+  return projects.filter((project) => divisions.includes(project.division));
+}
 
 export const projects = [
   {
@@ -99,8 +176,22 @@ export const projects = [
     ],
   },
   {
+    name: "Shwimpcade",
+    division: "Baby Grand Amusements",
+    kicker: "No quarters required",
+    summary:
+      "A free browser arcade in the spirit of the school computer lab. Pull a hotel heist in The Ninth Life, race an office chair through a closed mall or put your name on the leaderboard.",
+    status: "Playable",
+    tone: "trove",
+    phase: "current",
+    links: [
+      { label: "Play at Shwimpcade", href: arcadeUrl },
+      { label: "GitHub", href: "https://github.com/dills122/shwimpcade" },
+    ],
+  },
+  {
     name: "Holiday Game Jam",
-    division: "Shwimp Studios",
+    division: "Baby Grand Amusements",
     kicker: "Shwimp picked up a few holiday shifts",
     summary:
       "Drive a sleigh full of cats, fix a faulty confetti cannon or help Shwimp replace the Christmas dinner she ate. Alongside six games starring Shwimp, you’ll find a rhythm shooter and a trip back to the school computer lab in 2004.",
@@ -109,7 +200,7 @@ export const projects = [
     phase: "current",
     featured: true,
     cover: "/games/shwimp-valley.webp",
-    links: [{ label: `Browse all ${games.length} games`, href: "/games/" }],
+    links: [{ label: `Browse all ${games.length} games`, href: "/games/?collection=holiday-game-jam#library" }],
   },
   {
     name: "Session Chat",
@@ -185,7 +276,7 @@ export const projects = [
   },
   {
     name: "Sandtable",
-    division: "Shwimp Studios",
+    division: "Baby Grand Amusements",
     kicker: "Two commanders, one browser",
     summary:
       "An unofficial adaptation of the 1979 wargame The Campaign for North Africa. The local preview pits two players against each other for three turns in Race to the Wells, an original scenario. The live map and results screen are still in progress.",
@@ -200,7 +291,7 @@ export const projects = [
   },
   {
     name: "Sportsball 9000",
-    division: "Shwimp Studios",
+    division: "Baby Grand Amusements",
     kicker: "Five a side, 90 seconds on the clock",
     summary:
       "Pass, shoot or knock the ball loose in a browser arena. Take on the computer, watch two teams play each other or invite a friend with a room code. Run the game locally with a desktop keyboard and a Chromium browser.",
@@ -408,7 +499,7 @@ export const projects = [
   },
   {
     name: "Random Dungeon Creator",
-    division: "Shwimp Studios",
+    division: "Baby Grand Amusements",
     kicker: "A dungeon, one room at a time",
     summary:
       "This 2017 Python prototype gives each room a random mood and a resident monster. The part that joins the rooms into a dungeon was left unfinished.",
@@ -675,13 +766,14 @@ export const projects = [
   },
   {
     name: "Pokemon FS",
-    division: "Shrimpworks",
+    division: "Baby Grand Amusements",
     kicker: "A command-line Pokémon experiment",
     summary:
       "An experimental game that turns navigating a computer’s files into a Pokémon adventure.",
     status: "Archived",
     tone: "waves",
     phase: "past",
+    gameArchive: true,
     links: [{ label: "GitHub", href: "https://github.com/dills122/Pokemon-FS" }],
   },
   {
@@ -725,9 +817,9 @@ export const leaders = [
   {
     name: "Serena",
     alias: "The Baby",
-    title: "Intern, Shwimp Studios",
+    title: "Intern, Shwimp Studios · Middle Management, Trenchcoat Holdings",
     image: "/Serena",
     note:
-      "Serena joined the studio with no qualifications, no references, and the unanimous support of everyone who saw her face. As the newest intern, she is learning directly from Catherine, although it remains unclear whether Catherine agreed to this. Her long-term career goals are still developing. Her immediate goals involve finding out whether you are going to finish that.",
+      "Serena joined the studio with no qualifications, no references, and the unanimous support of everyone who saw her face. She landed in middle management at Trenchcoat Holdings because Catherine was the strongest and Cynthia insisted on wearing the hat. The board has since named Baby Grand Amusements after her. Her probationary period remains in effect.",
   },
 ];

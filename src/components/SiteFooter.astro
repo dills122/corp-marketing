@@ -26,7 +26,12 @@ const year = new Date().getFullYear();
 
       <nav aria-label="Footer organization navigation">
         <p>Studio structure</p>
-        {ecosystem.map((org) => <a href={`/org/${org.slug}/`}>{org.name}</a>)}
+        {ecosystem.map((org) => (
+          <a class:list={{ subsidiary: org.ancestors.length > 1 }} href={`/org/${org.slug}/`}>
+            {org.ancestors.length > 1 && <span aria-hidden="true">↳</span>}
+            {org.name}
+          </a>
+        ))}
       </nav>
 
       <nav aria-label="External channels">
@@ -86,7 +91,8 @@ const year = new Date().getFullYear();
     font-family: var(--font-display); font-weight: 900;
     font-size: var(--text-feature);
     letter-spacing: -0.075em;
-    line-height: 0.82;
+    line-height: 0.95;
+    text-wrap: balance;
   }
 
   .footer-lead h2 span {
@@ -122,6 +128,9 @@ const year = new Date().getFullYear();
     text-underline-offset: 5px;
     transition: text-decoration-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-out);
   }
+
+  .footer-columns .subsidiary { gap: 8px; }
+  .footer-columns .subsidiary span { font-size: 1rem; }
 
   .footer-columns a:hover,
   .footer-columns a:focus-visible {
