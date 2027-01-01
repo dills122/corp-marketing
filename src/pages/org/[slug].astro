@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectLink from "../../components/ProjectLink.astro";
 import { arcadeUrl, ecosystem, projectsFor } from "../../data/site";
+import { gameSource } from "../../data/games";
 
 export function getStaticPaths() {
   return ecosystem.map((org) => ({ params: { slug: org.slug }, props: { org } }));
@@ -45,6 +46,7 @@ const trail = [...org.ancestors, org].map((item) => ({ name: item.name, path: `/
             <div class="arcade-links">
               <a href={arcadeUrl} target="_blank" rel="noopener noreferrer">Play at Shwimpcade <span data-arrow="up-right" aria-hidden="true">↗</span></a>
               <a href="/games/">Browse games and jams <span data-arrow="right" aria-hidden="true">→</span></a>
+              <a href={gameSource} target="_blank" rel="noopener noreferrer">Baby Grand on GitHub <span data-arrow="up-right" aria-hidden="true">↗</span></a>
             </div>
           )}
         </div>

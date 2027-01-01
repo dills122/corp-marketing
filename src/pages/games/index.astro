@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProjectLink from "../../components/ProjectLink.astro";
-import { collections, jams } from "../../data/games";
+import { collections, gameSource, jams } from "../../data/games";
 import { arcadeUrl, projects } from "../../data/site";
 
 const library = collections.flatMap((collection) =>
@@ -59,7 +59,7 @@ const sections = [
             <h1>Games<span>.</span></h1>
           </div>
           <p class="intro">
-            Give eight cats a ride home or evict a wizard from a school computer. Play our jam picks here or visit Shwimpcade for the full arcade.
+            Run for mayor, rob a hotel or evict a wizard from a school computer. Visit Shwimpcade for the arcade or browse <a href={gameSource}>Baby Grand’s games on GitHub</a>.
           </p>
           <a class="browse label" href={arcadeUrl} target="_blank" rel="noopener noreferrer">Play at Shwimpcade <span data-arrow="up-right" aria-hidden="true">↗</span></a>
         </div>
@@ -132,8 +132,8 @@ const sections = [
             <p>{game.summary}</p>
             <div class="links label">
               <a class="play" href={game.play} target="_blank" rel="noopener noreferrer"
-                aria-label={game.collection === "512-byte-game-jam" ? `Choose disk for ${game.name}` : `Play ${game.name}`}>
-                {game.collection === "512-byte-game-jam" ? "Choose disk" : "Play"} <span data-arrow="up-right" aria-hidden="true">↗</span>
+                aria-label={`${game.action}${game.action === "Choose disk" ? " for" : ""} ${game.name}`}>
+                {game.action} <span data-arrow="up-right" aria-hidden="true">↗</span>
               </a>
               <a class="source" href={game.source} aria-label={`${game.name} on GitHub`} target="_blank" rel="noopener noreferrer">
                 GitHub <span data-arrow="up-right" aria-hidden="true">↗</span>
@@ -311,6 +311,8 @@ const sections = [
     background: var(--paper-strong);
   }
   .browse:is(:hover, :focus-visible) { background: var(--reef); }
+  .intro a { text-decoration: underline; text-underline-offset: 3px; }
+  .intro a:is(:hover, :focus-visible) { color: var(--reef); }
   .overview a:focus-visible { outline-color: var(--reef); }
   .cover { display: flex; flex-direction: column; background: var(--reef); }
   .cover:nth-child(2) { background: var(--trove); }

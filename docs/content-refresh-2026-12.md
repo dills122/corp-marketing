@@ -10,16 +10,16 @@ Noodle Ventures and Trenchcoat Holdings. Trenchcoat owns Baby Grand Amusements,
 the fifth operating division. The arcade lease and Serena’s promotion are part
 of the studio’s fictional backstory.
 
-[Shwimpcade](https://dills122.github.io/shwimpcade/) joins the wider collection,
+[Shwimpcade](https://baby-grand-amusements.github.io/shwimpcade/) joins the wider collection,
 bringing the catalog to 49 projects. Baby Grand has four current entries
 (Shwimpcade, Holiday Game Jam, Sandtable and Sportsball 9000) and two archived
 entries (Random Dungeon Creator and Pokemon FS). Its parents show the same work
 without adding duplicate catalog entries. The studio still curates 31 browser
 games here. The arcade maintains its own full list.
 
-Trenchcoat’s board portrait comes from the [Shwimp for Mayor Game Jam](https://github.com/dills122/shwimp-for-mayor-game-jam/blob/main/images/crew.webp)
-and links to [One (1) Adult](https://dills122.github.io/shwimp-for-mayor-game-jam/#play/toaster).
-Baby Grand uses [The Ninth Life cover from Shwimpcade](https://github.com/dills122/shwimpcade/blob/main/public/art/hero.webp).
+Trenchcoat’s board portrait comes from the [Shwimp for Mayor Game Jam](https://github.com/Baby-Grand-Amusements/shwimp-for-mayor-game-jam/blob/main/images/crew.webp)
+and links to [One (1) Adult](https://baby-grand-amusements.github.io/shwimp-for-mayor-game-jam/games/Toaster/).
+Baby Grand uses [The Ninth Life cover from Shwimpcade](https://github.com/Baby-Grand-Amusements/shwimpcade/blob/main/public/art/hero.webp).
 The artwork retains the terms of the original games.
 
 ## Editorial choices
@@ -51,7 +51,7 @@ is a supporting archive linked directly from Reef.
 | [Tadpole](https://github.com/dills122/tadpole#readme) | Early alpha for Apple silicon Macs. APFS clones share tracked files across Git worktrees. |
 | [Capsule](https://github.com/Shrimpworks/capsule-corp#where-the-product-stands) | The repository’s internal alpha supports offline rehearsals. Installed approval and guest execution are still blocked. The project README takes precedence over the shorter profile summary. |
 | [Reef](https://github.com/dills122/reef#readme) | Order handling and replay in a simulator. Retained the invitation requirement for Bot Arena. |
-| [Sandtable](https://github.com/dills122/sandtable#technical-preview) | Three turns of the original Race to the Wells scenario, locally in one browser. The live map and result screen are unfinished. |
+| [Sandtable](https://github.com/Baby-Grand-Amusements/sandtable#technical-preview) | Three turns of the original Race to the Wells scenario, locally in one browser. The live map and result screen are unfinished. |
 | [Sportsball 9000](https://github.com/Shrimpworks/sportsball-9000#play) | Local setup for desktop Chromium. Listed separately from hosted games. |
 | [Kyn](https://dills122.github.io/kyn/upgrade/) | Version 0.2.0 requires version 3 configuration. Link to the WinGet directory so visitors can see available versions. |
 | [Session Chat](https://github.com/dills122/session-chat#two-computer-test) | Open protocol work and experimental RC10 terminal builds for synthetic data. |
@@ -73,11 +73,11 @@ still counts once in the catalog and retains its eight anchors, including
 
 | Collection | Games | Play links |
 | --- | ---: | --- |
-| Standalone | 10 | Each game opens its own GitHub Pages site. [Frostwick](https://github.com/dills122/frostwick-play) links to the public build. |
+| Standalone | 10 | Each game opens its own GitHub Pages site. [Frostwick](https://github.com/Baby-Grand-Amusements/frostwick-play) links to the public build. |
 | Holiday Game Jam | 8 | Each game opens its own site, as before. |
-| [Boxing Day Game Jam](https://github.com/dills122/boxing-day-game-jam#readme) | 4 | Individual game paths under the jam site. |
-| [Lunch Break Jam](https://github.com/dills122/lunch-break-jam#readme) | 5 | Individual game paths under the jam site. |
-| [512-byte Game Jam](https://github.com/dills122/512-byte-game-jam#readme) | 4 | The four games, including the warm-up Core Dump, share a [disk picker](https://dills122.github.io/512-byte-game-jam/game-jam/web/). |
+| [Boxing Day Game Jam](https://github.com/Baby-Grand-Amusements/boxing-day-game-jam#readme) | 4 | Individual game paths under the jam site. |
+| [Lunch Break Jam](https://github.com/Baby-Grand-Amusements/lunch-break-jam#readme) | 5 | Individual game paths under the jam site. |
+| [512-byte Game Jam](https://github.com/Baby-Grand-Amusements/512-byte-game-jam#readme) | 4 | The four games, including the warm-up Core Dump, share a [disk picker](https://baby-grand-amusements.github.io/512-byte-game-jam/game-jam/web/). |
 
 All 28 distinct play URLs and the Boxing Day and Lunch Break landing pages
 returned HTTP 200. Only public repositories appear in the [game list](../src/data/games.ts).
@@ -88,10 +88,10 @@ is listed in the Games archive with a source link. It counts separately in
 the project archive and does not add a ninth game to the jam.
 
 The Holiday Game Jam previews come from the games’ own documentation. Shwimp Valley uses
-[cover.jpg](https://github.com/dills122/shwimp-valley/blob/main/docs/images/cover.jpg)
-and [village.jpg](https://github.com/dills122/shwimp-valley/blob/main/docs/images/village.jpg).
+[cover.jpg](https://github.com/Baby-Grand-Amusements/shwimp-valley/blob/main/docs/images/cover.jpg)
+and [village.jpg](https://github.com/Baby-Grand-Amusements/shwimp-valley/blob/main/docs/images/village.jpg).
 Nothing There uses its
-[cover](https://github.com/dills122/nothing-there/blob/main/docs/images/cover.jpg).
+[cover](https://github.com/Baby-Grand-Amusements/nothing-there/blob/main/docs/images/cover.jpg).
 The other six use `docs/gameplay.png` from the corresponding repository.
 The new previews use the public games’ README artwork and gameplay images.
 The Boxing Day and Lunch Break covers and individual entries come from the

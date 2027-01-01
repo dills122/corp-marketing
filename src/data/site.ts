@@ -1,6 +1,7 @@
-import { games } from "./games";
+import { games, gameSite, gameSource } from "./games";
+import { featuredPainting, paintings } from "./paintings";
 
-export const arcadeUrl = "https://dills122.github.io/shwimpcade/";
+export const arcadeUrl = `${gameSite}/shwimpcade/`;
 
 const organizations = [
   {
@@ -21,9 +22,9 @@ const organizations = [
     accent: "trove",
     role: "Products",
     description:
-      "Web apps, football history and everyday tools.",
+      "Living paintings, web apps, football history and everyday tools.",
     overview:
-      "Shwimp Studios builds apps for the web. Trace a football club’s history with Footy Stats or see how a website looked on an early mobile phone with Waves.",
+      "Shwimp Studios builds for the web. Watch night fall over Detroit in Living Paintings, trace a club’s history with Footy Stats or visit the early mobile web with Waves.",
   },
   {
     name: "Shrimpworks",
@@ -34,7 +35,7 @@ const organizations = [
     description:
       "Developer tools, AI coding workflows, libraries, and infrastructure.",
     overview:
-      "Shrimpworks builds developer tools and libraries. Try out interface designs in Playroom, save disk space across Git worktrees with Tadpole or catch missing changes in a review with Kyn.",
+      "Shrimpworks builds developer tools and libraries. Try out interface designs in Playroom, simulate a ferry crossing with Ordinary Hours or catch missing changes in a review with Kyn.",
   },
   {
     name: "Wimpy Productions",
@@ -56,7 +57,7 @@ const organizations = [
     description:
       "Market software, trading simulations, and finance-related research.",
     overview:
-      "Noodle Ventures is home to Reef, a simulated stock exchange where you can follow an order from submission through a trade and replay the same session.",
+      "Noodle Ventures is building Reef v2 to simulate how an institutional trading venue handles orders, matches buyers and sellers, and processes trades.",
   },
   {
     name: "Trenchcoat Holdings",
@@ -75,7 +76,7 @@ const organizations = [
       caption: "Board of directors, pictured in full.",
       link: {
         label: "Play One (1) Adult",
-        href: "https://dills122.github.io/shwimp-for-mayor-game-jam/#play/toaster",
+        href: `${gameSite}/shwimp-for-mayor-game-jam/games/Toaster/`,
       },
     },
   },
@@ -127,33 +128,32 @@ export function projectsFor(org: (typeof ecosystem)[number]) {
 
 export const projects = [
   {
-    name: "Tadpole",
-    division: "Shrimpworks",
-    kicker: "More Git worktrees on the same Mac",
+    name: "Living Paintings",
+    division: "Shwimp Studios",
+    kicker: "A gallery that keeps time",
     summary:
-      "Tadpole uses APFS clones so worktrees share disk space until you edit a file. It’s handy when several coding agents each need their own checkout. The early alpha runs on Apple silicon Macs and leaves dependencies and build output separate.",
-    status: "Early alpha",
-    tone: "kyn",
+      "Watch a ferry cut a path through the ice or take a seat across from an all-night café. Each painting runs in your browser. Come back later and see what changed while you were away.",
+    status: "Live gallery",
+    tone: "waves",
     phase: "current",
     featured: true,
-    links: [
-      { label: "GitHub", href: "https://github.com/dills122/tadpole" },
-      { label: "Releases", href: "https://github.com/dills122/tadpole/releases" },
-    ],
+    cover: featuredPainting.preview,
+    links: [{ label: `Explore all ${paintings.length} paintings`, href: "/living-paintings/" }],
   },
   {
     name: "Reef",
     division: "Noodle Ventures",
-    kicker: "A stock market you can replay",
+    kicker: "Moving to Reef v2",
     summary:
-      "Place an order, change it or cancel it, then replay the session to see exactly which trades went through and why. Reef simulates the exchange and keeps a record of every step. Its Bot Arena is invite-only.",
-    status: "Prototype",
+      "All current work on Reef is focused on the institutional trading simulator in v2. It accepts and matches orders. We’re still designing what happens after a trade. The invite-only Bot Arena will become a separate project.",
+    status: "In development",
     tone: "reef",
     phase: "current",
     featured: true,
     links: [
-      { label: "Project site", href: "https://dills122.github.io/reef/" },
-      { label: "GitHub", href: "https://github.com/dills122/reef" },
+      { label: "Reef v2 on GitHub", href: "https://github.com/Shrimpworks/reef-v2" },
+      { label: "Reef v1 site", href: "https://dills122.github.io/reef/" },
+      { label: "Reef v1 source", href: "https://github.com/dills122/reef" },
       { label: "Bot Arena", href: "https://reef-arena-admin.shrimpworks.dev/" },
       { label: "Reef Records", href: "https://github.com/dills122/reef-records" },
     ],
@@ -169,9 +169,9 @@ export const projects = [
     phase: "current",
     featured: true,
     links: [
-      { label: "Open workshop", href: "https://dills122.github.io/playroom/" },
+      { label: "Open workshop", href: "https://dills122.github.io/playroom/showcase/" },
       { label: "Demo gallery", href: "https://dills122.github.io/playroom/gallery/" },
-      { label: "Install guide", href: "https://dills122.github.io/playroom/#setup" },
+      { label: "Install guide", href: "https://dills122.github.io/playroom/docs/components/#get-started" },
       { label: "GitHub", href: "https://github.com/dills122/playroom" },
     ],
   },
@@ -186,7 +186,7 @@ export const projects = [
     phase: "current",
     links: [
       { label: "Play at Shwimpcade", href: arcadeUrl },
-      { label: "GitHub", href: "https://github.com/dills122/shwimpcade" },
+      { label: "GitHub", href: `${gameSource}/shwimpcade` },
     ],
   },
   {
@@ -279,14 +279,14 @@ export const projects = [
     division: "Baby Grand Amusements",
     kicker: "Two commanders, one browser",
     summary:
-      "An unofficial adaptation of the 1979 wargame The Campaign for North Africa. The local preview pits two players against each other for three turns in Race to the Wells, an original scenario. The live map and results screen are still in progress.",
+      "An unofficial adaptation of the 1979 wargame The Campaign for North Africa. Two players share a browser for three turns of Race to the Wells v2, an original scenario. The live map and results screen are still in progress.",
     status: "Technical preview",
     tone: "waves",
     phase: "current",
     featured: true,
     links: [
-      { label: "GitHub", href: "https://github.com/dills122/sandtable" },
-      { label: "Run locally", href: "https://github.com/dills122/sandtable#technical-preview" },
+      { label: "GitHub", href: `${gameSource}/sandtable` },
+      { label: "Run locally", href: `${gameSource}/sandtable#technical-preview` },
     ],
   },
   {
@@ -299,6 +299,69 @@ export const projects = [
     tone: "waves",
     phase: "current",
     links: [{ label: "GitHub", href: "https://github.com/Shrimpworks/sportsball-9000" }],
+  },
+  {
+    name: "Scorecade",
+    division: "Baby Grand Amusements",
+    kicker: "A scoreboard for your own game",
+    summary: "Add a name field, results screen and leaderboard with a web component. Keep scores in the browser or connect a shared board.",
+    status: "Beta",
+    tone: "trove",
+    phase: "current",
+    links: [{ label: "GitHub", href: `${gameSource}/scorecade` }],
+  },
+  {
+    name: "Tiny Tongues",
+    division: "Baby Grand Amusements",
+    kicker: "How small can a language get?",
+    summary: "Six competitors had 90 minutes to invent a programming language and squeeze its interpreter into as few bytes as possible. Try all six in the browser.",
+    status: "Public site",
+    tone: "trove",
+    phase: "current",
+    links: [
+      { label: "Try the languages", href: `${gameSite}/tiny-tongues/` },
+      { label: "GitHub", href: `${gameSource}/tiny-tongues` },
+    ],
+  },
+  {
+    name: "Ordinary Hours",
+    division: "Shrimpworks",
+    kicker: "A clock for living worlds",
+    summary: "A JavaScript library for games and paintings. Give it a starting point, a seed and rules, then ask what happened at any time. Try clearing the fog in Little Harbour and see where the next ferry sails from.",
+    status: "Release candidate",
+    tone: "kyn",
+    phase: "current",
+    links: [
+      { label: "Try Little Harbour", href: "https://dills122.github.io/ordinary-hours/" },
+      { label: "GitHub", href: "https://github.com/dills122/ordinary-hours" },
+    ],
+  },
+  {
+    name: "Playroom Studio",
+    division: "Shwimp Studios",
+    kicker: "Draw a website you can play",
+    summary: "Start with a blank page or remix a scene. Draw a fish, make it swim and give visitors a secret cave to drag it into. The editor runs in your browser.",
+    status: "Public site",
+    tone: "waves",
+    phase: "current",
+    links: [
+      { label: "Open Studio", href: "https://dills122.github.io/playroom-studio/" },
+      { label: "Gallery", href: "https://dills122.github.io/playroom-studio/gallery/" },
+      { label: "GitHub", href: "https://github.com/dills122/playroom-studio" },
+    ],
+  },
+  {
+    name: "Visualizer",
+    division: "Shwimp Studios",
+    kicker: "A light show for your music",
+    summary: "Drop a song into the browser and watch the shapes follow its beat and pitch. In desktop Chrome and Edge you can also use audio from another tab.",
+    status: "Public site",
+    tone: "media",
+    phase: "current",
+    links: [
+      { label: "Open Visualizer", href: "https://dills122.github.io/visualizer/" },
+      { label: "GitHub", href: "https://github.com/dills122/visualizer" },
+    ],
   },
   {
     name: "Independent Reviewer",
@@ -699,6 +762,21 @@ export const projects = [
     links: [
       { label: "Wrapper repo", href: "https://github.com/dills122/weasyprint-wrapper" },
       { label: "Docker repo", href: "https://github.com/dills122/weasyprint-docker" },
+    ],
+  },
+  {
+    name: "Tadpole",
+    division: "Shrimpworks",
+    kicker: "More Git worktrees on the same Mac",
+    summary:
+      "Tadpole’s early alpha uses APFS clones to save disk space across Git worktrees on Apple silicon Macs. We recommend clove for new worktrees and plan to switch to it ourselves. It can reuse installed dependencies and build caches.",
+    status: "Winding down",
+    tone: "kyn",
+    phase: "current",
+    links: [
+      { label: "Try clove", href: "https://github.com/pierre-borckmans/clove" },
+      { label: "GitHub", href: "https://github.com/dills122/tadpole" },
+      { label: "Releases", href: "https://github.com/dills122/tadpole/releases" },
     ],
   },
   {

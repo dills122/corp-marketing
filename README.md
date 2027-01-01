@@ -28,7 +28,7 @@ Run Astro checks:
 npm run check
 ```
 
-Check the generated catalog and games page after a production build:
+Check the generated catalog, gallery, game directory and site links after a production build.
 
 ```bash
 npm run build && node --test tests/catalog.test.mjs
@@ -64,18 +64,26 @@ should update results immediately. With reduced motion on, switch collections
 again. Turning reduced motion off should leave the covers still until the
 next collection change.
 
+Open `/living-paintings/` and compare Dawn, At work and Later with the mouse
+and arrow keys. The fence and footprints should change. Follow each room
+link, then open a painting from each edition. These controls also work with
+JavaScript disabled in browsers that support CSS `:has()`.
+
 ## Project Structure
 
 ```text
 src/data/site.ts         Shared project catalog, organizations, and leadership
 src/data/games.ts        Browser games, jam collections, previews, and play links
+src/data/paintings.ts    Public paintings, direct scene links and paired studies
 src/data/open-source.ts  Curated upstream contributions and verification date
 src/styles/global.css    Site typography, section links, spacing and motion
 src/styles/catalog.css   Shared Projects and Open Source header styles
 src/pages/index.astro    Homepage markup and scoped styles
 src/pages/projects/      Full current and archived project catalog
 src/pages/games/         Games overview, searchable library, local play, and archive
+src/pages/living-paintings/  Gallery and three moments from the featured work
 public/games/            Optimized WebP covers and gameplay screenshots
+public/paintings/        Local gallery stills and social preview
 src/pages/open-source/   Open-source contributions and merged PR histories
 src/pages/org/           Organization directory and division pages
 public/og-image.jpg      Default social sharing image
@@ -94,8 +102,9 @@ from development activity and check public repository evidence before adding pro
 claims. The [September 2026 refresh notes](docs/content-refresh-2026-09.md) record
 the sources and editorial decisions behind that update. The [October 2026 refresh
 notes](docs/content-refresh-2026-10.md) cover the open-source page. The
-[December 2026 refresh notes](docs/content-refresh-2026-12.md) cover the current
-lineup and game jam.
+[December 2026 refresh notes](docs/content-refresh-2026-12.md) cover the
+holiday game jam. The [January 2027 refresh notes](docs/content-refresh-2027-01.md)
+cover Living Paintings and the move to Baby Grand Amusements.
 
 Set each organization’s `parent` to its immediate owner’s slug in
 `src/data/site.ts`. Lady International is the root. Assign each project to one
@@ -104,15 +113,23 @@ all subsidiaries, so Baby Grand Amusements projects also appear under Trenchcoat
 Holdings and Lady International. The homepage uses the same parent links to
 nest each subsidiary inside its owner’s entry.
 
-The [Shwimpcade arcade](https://dills122.github.io/shwimpcade/) maintains
-the full library separately. Update `arcadeUrl` in `src/data/site.ts` if the
-arcade moves. The studio’s Games page curates a selection from that library.
+Living Paintings counts as one featured project. Add verified works to
+`src/data/paintings.ts` with WebP stills under `public/paintings/`.
+Check each published scene fragment against the gallery README. The two
+editions number their works differently. The first pair supplies the feature,
+so update its three preview frames, introduction and sharing image together.
+
+The [Shwimpcade arcade](https://baby-grand-amusements.github.io/shwimpcade/)
+maintains its own [game list](https://github.com/Baby-Grand-Amusements/shwimpcade/blob/main/docs/games.md).
+Check both the main list and The Lady’s Hour. The GitHub owner in
+`src/data/games.ts` supplies the source and Pages origins across the site.
 
 To add a browser game, choose its collection in `src/data/games.ts` and place
 a WebP preview in `public/games/`. Give each game a unique, stable slug for
 links like `/games/#shwimp-valley`. The `browserGame` helper defaults to a
-personal repository and Pages site named after the slug. Pass the repository
-and play path for games that share a jam site. Verify both public URLs.
+Baby Grand Amusements repository and Pages site named after the slug. Pass
+the repository and play path for shared sites. Use `teamJam` for builds under
+`games/<Team>/`, preserving the case of the team directory. Verify both public URLs.
 
 Add a jam to `jams` with its cover, description, games and optional public site.
 Visitors can share a filter with `/games/?collection=lunch-break-jam#library`.

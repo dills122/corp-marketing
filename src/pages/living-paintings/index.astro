@@ -1,0 +1,266 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { featuredPainting as feature, paintings, people, streets, studies } from "../../data/paintings";
+
+const rooms = [
+  {
+    id: "street-views", title: "Street views", works: streets,
+    intro: "Look down on Detroit from the David Stott Building, spend a winter evening in Pennsylvania or take the night shift across from a café.",
+  },
+  {
+    id: "people-watching", title: "People Watching", works: people,
+    intro: "Six places in six different eras, all on your clock. Open “Who’s who” in a painting to meet the regulars, or choose “Another time” to catch them in the act.",
+  },
+];
+const sections = [
+  ...rooms.map(({ id, title, works }) => ({ id, title, count: works.length })),
+  { id: "studies", title: "Paired studies", count: studies.length * 2 },
+];
+const moments = [
+  { label: "Dawn", src: "/paintings/snow-before.webp", alt: "A short reed fence beside untouched snow at sunrise." },
+  { label: "At work", src: feature.preview, alt: feature.alt },
+  { label: "Later", src: "/paintings/snow-after.webp", alt: "The fence reaches farther down the beach. Only footprints remain in the snow." },
+];
+---
+
+<BaseLayout
+  title="Living Paintings | Shwimp Studios"
+  description="Explore paintings made in code that change with time. Visit Detroit and Punxsutawney, watch the regulars at a Paris café and compare two editions of ten studies."
+  canonicalPath="/living-paintings/"
+  socialImage={{ src: "/paintings/share.jpg", alt: feature.alt }}
+  breadcrumbs={[{ name: "Living Paintings", path: "/living-paintings/" }]}
+  collectionItems={paintings.map((work) => ({
+    name: work.name, path: `/living-paintings/#${work.slug}`, description: work.note,
+  }))}
+>
+  <main id="main-content">
+    <header id="gallery">
+      <div class="opening wrap">
+        <div>
+          <p class="label">Studio gallery &nbsp; / &nbsp; {paintings.length} works</p>
+          <h1>Living<br />Paintings<span>.</span></h1>
+          <p class="lede">
+            Someone has been out in the snow. The fence is a little longer and a line of footprints leads away.
+            These paintings run in your browser. Their worlds keep changing while you’re away.
+          </p>
+          <a class="watch label" href={feature.live} target="_blank" rel="noopener noreferrer">
+            Watch the painting live <span data-arrow="up-right" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <figure>
+          <div class="frames">
+            {moments.map((moment, index) => (
+              <img src={moment.src} width="1280" height="800" alt={moment.alt}
+                fetchpriority={index === 1 ? "high" : "low"} />
+            ))}
+          </div>
+          <figcaption>
+            <strong>{feature.name}</strong>
+            <div class="moments" role="group" aria-label="Compare three moments in the painting">
+              {moments.map((moment, index) => (
+                <label class="label">
+                  <input type="radio" name="moment" value={moment.label} checked={index === 1} />
+                  {moment.label}
+                </label>
+              ))}
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+      <nav class="section-links" aria-label="Gallery sections">
+        {sections.map(({ id, title, count }) => (
+          <a href={`#${id}`}>{title} <span>{count}</span><b data-arrow="down" aria-hidden="true">↓</b></a>
+        ))}
+      </nav>
+    </header>
+    {rooms.map((room, index) => (
+      <section id={room.id} aria-labelledby={`${room.id}-title`}>
+        <div class="wrap">
+          <div class="heading">
+            <div>
+              <p class="label">Room 0{index + 1}</p>
+              <h2 id={`${room.id}-title`} class="section-title">{room.title}.</h2>
+            </div>
+            <p>{room.intro}</p>
+          </div>
+          <div class="wall">
+            {room.works.map((work) => (
+              <article id={work.slug} data-reveal>
+                <a href={work.live} target="_blank" rel="noopener noreferrer">
+                  <img src={work.preview} alt={work.alt} width="880" height="495" loading="lazy" decoding="async" />
+                  <h3>{work.name} <span data-arrow="up-right" aria-hidden="true">↗</span></h3>
+                </a>
+                <p>{work.note}</p>
+                <a class="source label" href={work.source} target="_blank" rel="noopener noreferrer"
+                  aria-label={`${work.name} on GitHub`}>GitHub <span data-arrow="up-right" aria-hidden="true">↗</span></a>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))}
+    <section id="studies" aria-labelledby="studies-title">
+      <div class="wrap">
+        <div class="heading">
+          <div>
+            <p class="label">Room 03</p>
+            <h2 id="studies-title" class="section-title">Paired studies.</h2>
+          </div>
+          <p>
+            Two teams worked from the same brief. Could you tell what happened in a painting while you were away?
+            Each pair puts a work from the <a href={studies[0].works[0].source}>Codex edition</a> alongside one
+            from the <a href={studies[0].works[1].source}>Claude edition</a> in the same tradition.
+          </p>
+        </div>
+        {studies.map(({ style, works }) => (
+          <div class="pair" data-reveal>
+            <h3 class="label">{style}</h3>
+            {works.map((work, index) => (
+              <article id={work.slug}>
+                <a href={work.live} target="_blank" rel="noopener noreferrer">
+                  <img src={work.preview} alt={work.alt} width="880" height={index ? 495 : 550} loading="lazy" decoding="async" />
+                  <p class="label">{index ? "Claude" : "Codex"}</p>
+                  <h4>{work.name} <span data-arrow="up-right" aria-hidden="true">↗</span></h4>
+                </a>
+              </article>
+            ))}
+          </div>
+        ))}
+        <div class="end label">
+          <a href="/projects/#project-ordinary-hours">Inside Ordinary Hours <span data-arrow="right" aria-hidden="true">→</span></a>
+          <a href="#gallery">Back to top <span data-arrow="up" aria-hidden="true">↑</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  h1, h3, h4, p, figure { margin: 0; }
+  .wrap { width: min(100%, var(--max)); margin-inline: auto; padding: var(--section-space) var(--gutter); }
+  .label {
+    font: 800 var(--text-label)/1.4 var(--font-label);
+    letter-spacing: var(--label-tracking);
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+  header { background: var(--ink-deep); color: var(--paper-strong); --divider: #536067; }
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+    padding-block: clamp(44px, 5vw, 72px);
+  }
+  .opening p.label { color: var(--reef); }
+  h1 {
+    margin-block: 26px;
+    font: 900 min(6.05vw, 5.15rem)/1 var(--font-display);
+    letter-spacing: -0.05em;
+  }
+  h1 span { color: var(--kyn); }
+  .lede, .heading > p { font: 1.18rem/1.5 var(--font-editorial); }
+  .lede { max-width: 42ch; color: #d3d6d4; }
+  .watch {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 18px;
+    margin-top: 28px;
+    color: var(--ink-deep);
+    background: var(--paper-strong);
+  }
+  header a:is(:hover, :focus-visible) { color: var(--ink-deep); background: var(--reef); }
+  header a:focus-visible { outline-color: var(--reef); }
+  .frames img { width: 100%; }
+  .frames img:not(:nth-child(2)), .moments { display: none; }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  figcaption strong { font: italic 1.25rem/1.2 var(--font-editorial); }
+  /* With no :has support, show the middle frame and the live link. */
+  @supports selector(figure:has(input:checked)) {
+    .moments { display: flex; }
+    .moments label {
+      cursor: pointer;
+      position: relative;
+      padding: 13px;
+      border: 1px solid var(--divider);
+      color: var(--paper);
+    }
+    .moments input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+    .moments label:hover { background: var(--ink-mid); }
+    .moments label:has(:checked) { color: var(--ink-deep); background: var(--trove); border-color: var(--trove); }
+    .moments label:has(:focus-visible) { outline: 3px solid var(--reef); outline-offset: 2px; z-index: 1; }
+    figure:has(:checked) .frames img { display: none; }
+    figure:has(label:nth-child(1) :checked) img:nth-child(1),
+    figure:has(label:nth-child(2) :checked) img:nth-child(2),
+    figure:has(label:nth-child(3) :checked) img:nth-child(3) { display: block; }
+  }
+  .section-links { grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--divider); }
+  .section-links b { margin-left: auto; font-size: 1rem; }
+  .section-links span { font-size: 1rem; }
+  .heading, .pair, .wall { display: grid; gap: clamp(18px, 2.5vw, 36px); }
+  .heading { grid-template-columns: 1.1fr 1fr; align-items: end; margin-bottom: var(--space-lg); }
+  .heading .label { margin-bottom: 16px; }
+  .section-title { letter-spacing: -0.055em; line-height: 1; }
+  .heading > p { max-width: 54ch; }
+  .heading a { text-decoration: underline; text-underline-offset: 3px; }
+  #people-watching { background: var(--paper-strong); }
+  .wall { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: var(--space-lg); }
+  .wall article { grid-column: span 2; display: flex; flex-direction: column; }
+  #street-views article:nth-child(-n + 2) { grid-column: span 3; }
+  article { scroll-margin-top: 20px; }
+  article img { width: 100%; background: var(--ink-deep); }
+  article a:first-child { display: block; }
+  article :is(h3, h4) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font: 900 clamp(1.28rem, 2vw, 1.75rem)/1.08 var(--font-display);
+    letter-spacing: -0.045em;
+  }
+  article h3 { margin: 18px 0 12px; }
+  article span { color: var(--accent-dark); }
+  article > p { margin-bottom: 8px; }
+  .source, .end a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .source { align-self: start; margin-top: auto; color: var(--ink-soft); }
+  section a:is(:hover, :focus-visible) { color: var(--accent-dark); text-decoration: underline; text-underline-offset: 4px; }
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line-strong);
+    padding: 20px 0 var(--space-xl);
+  }
+  .pair h3 { grid-column: 1 / -1; }
+  .pair img { aspect-ratio: 8 / 5; object-fit: contain; }
+  .pair p { margin-block: 18px 6px; color: var(--ink-soft); }
+  .end { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; border-top: 1px solid var(--line-strong); padding-top: 20px; }
+  @media (max-width: 960px) {
+    .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wall article, #street-views article:nth-child(-n + 2) { grid-column: auto; }
+    #street-views article:first-child { grid-column: 1 / -1; }
+    .lede, .heading > p { font-size: 1.08rem; }
+  }
+  @media (max-width: 760px) {
+    .opening, .heading { grid-template-columns: minmax(0, 1fr); }
+    .opening { padding-block: 32px; }
+    h1 { font-size: clamp(3rem, 14vw, 4.7rem); margin-block: 18px; }
+    .lede { max-width: 58ch; }
+    .watch { margin-top: 18px; }
+    .section-links { grid-template-columns: 1fr; }
+    .section-links a + a { border-top: 1px solid var(--divider); }
+    .heading { margin-bottom: 26px; }
+  }
+  @media (max-width: 580px) {
+    .wall, .pair { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+    .pair { padding-bottom: 36px; }
+    .pair img { aspect-ratio: auto; }
+    .moments { width: 100%; }
+    .moments label { flex: 1; text-align: center; padding-inline: 6px; }
+  }
+</style>

@@ -3,36 +3,44 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import OrganizationList from "../components/OrganizationList.astro";
 import ProjectLink from "../components/ProjectLink.astro";
 import { openSourceProjects } from "../data/open-source";
+import { people } from "../data/paintings";
 import { ecosystem, leaders, projects } from "../data/site";
 
 const featuredProjects = projects.filter((project) => project.phase === "current" && project.featured);
 const spotlight = featuredProjects[0];
+const heroPainting = people[0];
 const supportingReleases = featuredProjects.slice(1);
 const releaseNumber = (index: number) => String(index + 2).padStart(2, "0");
 const holidayJam = supportingReleases.find((project) => project.name === "Holiday Game Jam");
 const parentOrganization = ecosystem[0];
 const founder = leaders.find((leader) => leader.name === "D. Steele");
 const toProjectId = (name: string) => `project-${name.toLowerCase().replaceAll(" ", "-")}`;
-const tickerWords = ["Developer tools", "Simulations", "Research", "Games", "Experiments"];
+const tickerWords = ["Living Paintings", "Developer tools", "Simulations", "Research", "Games", "Experiments"];
 // Two identical halves so the track can loop seamlessly at -50%.
 const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
 ---
 
 <BaseLayout
   title="Shwimp Studios | Developer tools and experiments"
-  description="Software projects by Dylan Steele, including developer tools, market simulations, games, and open-source contributions."
+  description="Explore Dylan Steele’s living paintings, browser games, developer tools, market simulations and open-source contributions."
   canonicalPath="/"
 >
   <main id="main-content">
     <section class="hero" id="index" aria-labelledby="hero-title">
       <div class="hero-inner">
         <p class="hero-kicker">Independent software studio · Central PA / Internet</p>
-        <h1 id="hero-title">Developer tools<br /><span>and experiments.</span></h1>
+        <div class="hero-heading">
+          <h1 id="hero-title">Developer tools<br /><span>and experiments.</span></h1>
+          <a class="hero-art" href={`/living-paintings/#${heroPainting.slug}`} data-lift>
+            <img src={heroPainting.preview} width="880" height="495" alt={heroPainting.alt} />
+            <span>{heroPainting.name} · Living Paintings <b data-arrow="right" aria-hidden="true">→</b></span>
+          </a>
+        </div>
         <div class="hero-foot">
           <div class="hero-intro">
             <p>
-              Shwimp Studios is Dylan Steele’s independent software studio. Use Tadpole to save
-              space across Git worktrees or replay a simulated trading day in Reef.
+              Shwimp Studios is Dylan Steele’s independent software studio. Watch the lights
+              come on in Detroit, play a game at Shwimpcade or build an interface with Playroom.
             </p>
             {founder && (
               <a class="founder-note" href="#studio">
@@ -42,8 +50,8 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
             )}
           </div>
           <div class="hero-actions" aria-label="Homepage shortcuts">
-            <a class="action primary" data-lift href={`#${toProjectId(spotlight.name)}`}>
-              Explore {spotlight.name} <span data-arrow="down" aria-hidden="true">↓</span>
+            <a class="action primary" data-lift href={spotlight.links[0].href}>
+              Explore {spotlight.name} <span data-arrow="right" aria-hidden="true">→</span>
             </a>
             <a class="action secondary" data-lift href="/projects/">All projects</a>
           </div>
@@ -78,7 +86,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
       <article id={toProjectId(spotlight.name)} class={`spotlight ${spotlight.tone}`} data-reveal="scale">
         <div class="spotlight-art" aria-hidden="true">
           {spotlight.cover ? (
-            <img src={spotlight.cover} width="1200" height="630" alt="" decoding="async" />
+            <img src={spotlight.cover} width="1280" height="800" alt="" decoding="async" />
           ) : (
             <>
               <span class="art-orbit one"></span>
@@ -308,13 +316,32 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
     color: var(--reef);
   }
 
-  .hero h1 {
-    max-width: 1220px;
+  .hero-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 29%;
+    gap: var(--space-md);
+    align-items: center;
     margin-bottom: clamp(32px, 4vw, 48px);
+  }
+
+  .hero-art span {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+    color: var(--paper);
+    font: italic 1rem/1.2 var(--font-editorial);
+  }
+  .hero-art:is(:hover, :focus-visible) span { color: var(--reef); }
+  .hero-art img { width: 100%; }
+
+  .hero h1 {
+    margin-bottom: 0;
     font-family: var(--font-display); font-weight: 900;
-    font-size: var(--text-hero);
-    letter-spacing: -0.075em;
-    line-height: 0.86;
+    font-size: min(6.45vw, 5.3rem);
+    letter-spacing: -0.055em;
+    line-height: 0.98;
     overflow-wrap: anywhere;
   }
 
@@ -483,6 +510,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
 
   .spotlight-art img,
   .release-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 89% center; }
+  .spotlight-art img { object-position: 65% center; }
   .spotlight-art strong,
   .release-art strong {
     z-index: 2;
@@ -554,6 +582,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
     letter-spacing: -0.07em;
     line-height: 0.84;
   }
+  .spotlight-copy h3 { line-height: 1; letter-spacing: -0.05em; }
 
   .release-kicker {
     margin: 16px 0;
@@ -676,6 +705,9 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
   }
 
   @media (max-width: 760px) {
+    .hero-heading { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 10vw; }
+    .hero-art { display: none; }
     .hero-foot,
     .section-heading,
     .family-intro { grid-template-columns: 1fr; }
@@ -697,7 +729,7 @@ const tickerItems = Array.from({ length: 8 }, () => tickerWords).flat();
   @media (max-width: 520px) {
     .hero-inner { padding-top: 34px; padding-bottom: 34px; }
     .hero-kicker { margin-bottom: 18px; }
-    .hero h1 { margin-bottom: 25px; font-size: clamp(2rem, 10.5vw, 3.45rem); line-height: 0.9; }
+    .hero-heading { margin-bottom: 25px; }
     .hero-foot { gap: 24px; padding-top: 20px; }
     .hero-intro > p { font-size: 1rem; line-height: 1.45; }
     .founder-note { margin-top: 14px; }
