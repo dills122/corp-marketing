@@ -6,6 +6,9 @@ const read = (path) => readFileSync(new URL("../dist" + path, import.meta.url), 
 const home = read("/index.html");
 const catalog = read("/projects/index.html");
 const games = read("/games/index.html");
+const paintings = read("/living-paintings/index.html");
+const gameSite = "https://baby-grand-amusements.github.io";
+const gameSource = "https://github.com/Baby-Grand-Amusements";
 
 function collectionPage(html) {
   const data = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1];
@@ -78,6 +81,31 @@ test("desktop and mobile navigation identify the same current page or Studio sec
   }
 });
 
+test("all published pages use Baby Grand addresses for migrated game projects", () => {
+  const moved = new Set(["shwimpcade", "sandtable", "scorecade", "tiny-tongues", "shwimp-scores"]);
+  for (const [, repo] of games.matchAll(/href="https:\/\/github\.com\/Baby-Grand-Amusements\/([^/#"]+)/g)) {
+    moved.add(repo);
+  }
+  for (const [, url] of read("/sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const html = read(new URL(url).pathname + "index.html");
+    assert.ok(html.includes('href="' + gameSource + '"'), url);
+    for (const [, href] of html.matchAll(/href="(https:\/\/[^"]+)"/g)) {
+      const { hostname, pathname } = new URL(href);
+      const [, first, second] = pathname.split("/");
+      if (hostname === "github.com" && moved.has(second)) {
+        assert.equal(first, "Baby-Grand-Amusements", url + " links to " + href);
+      }
+      if (hostname.endsWith(".github.io") && moved.has(first)) {
+        assert.equal(hostname, "baby-grand-amusements.github.io", url + " links to " + href);
+      }
+    }
+  }
+  for (const url of ["https://github.com/Shrimpworks/sportsball-9000",
+    "https://github.com/dills122/Random-Dungeon-Creator", "https://github.com/dills122/Pokemon-FS"]) {
+    assert.ok(games.includes('href="' + url + '"'), url);
+  }
+});
+
 test("organization numbers agree across the homepage, directory, heading and summary", () => {
   const directory = read("/org/index.html");
   const entries = Array.from(directory.matchAll(/<a [^>]*href="(\/org\/[^/]+\/)"[^>]*>\s*<div class="org-number"[^>]*><span[^>]*>(\d+)<\/span>/g));
@@ -137,7 +165,7 @@ test("Trenchcoat holds Baby Grand, with one catalog entry per game project", () 
   assert.equal(child.parentOrganization.name, "Trenchcoat Holdings");
   assert.equal(child.parentOrganization.url, parent.url);
   assert.match(holding.split("</main>")[0], /Publicly disclosed holdings[\s\S]*href="\/org\/baby-grand-amusements\/"/);
-  assert.ok(holding.includes('href="https://dills122.github.io/shwimp-for-mayor-game-jam/#play/toaster"'));
+  assert.ok(holding.includes('href="' + gameSite + '/shwimp-for-mayor-game-jam/games/Toaster/"'));
   assert.match(gamesDivision.split("</main>")[0], /href="\/org\/trenchcoat-holdings\/"/);
   for (const page of [holding, gamesDivision]) {
     const portrait = page.match(/<figure[^>]*>\s*<img [^>]*src="([^"]+)"/)[1];
@@ -148,7 +176,7 @@ test("Trenchcoat holds Baby Grand, with one catalog entry per game project", () 
       assert.ok(html.split("</main>")[0].includes(`href="/org/${slug}/"`));
     }
   }
-  const titles = ["shwimpcade", "holiday-game-jam", "sandtable", "sportsball-9000", "random-dungeon-creator", "pokemon-fs"];
+  const titles = ["shwimpcade", "holiday-game-jam", "sandtable", "sportsball-9000", "scorecade", "tiny-tongues", "random-dungeon-creator", "pokemon-fs"];
   const ids = titles.map((slug) => `project-${slug}`);
   assert.deepEqual(collectionIds(gamesDivision), ids);
   assert.deepEqual(collectionIds(holding), ids);
@@ -156,21 +184,78 @@ test("Trenchcoat holds Baby Grand, with one catalog entry per game project", () 
     assert.ok(collectionIds(read(`/org/${slug}/index.html`)).every((id) => !ids.includes(id)));
   }
   for (const html of [gamesDivision, games, catalog]) {
-    assert.ok(html.includes('href="https://dills122.github.io/shwimpcade/"'));
+    assert.ok(html.includes('href="' + gameSite + '/shwimpcade/"'));
+    assert.ok(html.includes('href="' + gameSource + '/sandtable#technical-preview"'));
   }
+  assert.ok(gamesDivision.includes('href="' + gameSource + '"'));
+  assert.ok(games.includes('href="' + gameSource + '"'));
   assert.ok(games.includes('href="/org/baby-grand-amusements/"'));
 });
 
-test("Tadpole leads the homepage and the seasonal shortcut opens the jam", () => {
+test("Living Paintings leads the homepage and the seasonal shortcut opens the jam", () => {
   const featured = articleIds(home);
-  assert.equal(featured[0], "project-tadpole");
+  assert.equal(featured[0], "project-living-paintings");
   const jamIndex = featured.indexOf("project-holiday-game-jam");
   assert.ok(jamIndex > 0 && jamIndex < 4);
   const intro = home.slice(home.indexOf("<main"), home.indexOf("<article"));
-  assert.match(intro, /class="action primary"[^>]*href="#project-tadpole"/);
+  assert.match(intro, /class="action primary"[^>]*href="\/living-paintings\/"/);
+  for (const page of [home, catalog, read("/org/shwimp-studios/index.html")]) {
+    assert.match(page, /<a [^>]*href="\/living-paintings\/"[^>]*>\s*Explore all 31 paintings/);
+  }
   assert.match(intro, /href="\/games\/\?collection=holiday-game-jam#library"[^>]*>.*?Holiday Game Jam/s);
   const jam = home.match(/<article [^>]*id="project-holiday-game-jam".*?<\/article>/s)[0];
   assert.match(jam, /<img [^>]*src="\/games\//);
+});
+
+test("Tadpole stays in More projects while development winds down", () => {
+  assert.doesNotMatch(home, /Tadpole/i);
+  const more = catalog.match(/<section [^>]*id="more".*?<\/section>/s)[0];
+  const entry = more.match(/<article [^>]*id="project-tadpole".*?<\/article>/s)?.[0];
+  assert.ok(entry, "Tadpole should remain in the current catalog");
+  assert.match(entry, /Winding down/);
+  assert.match(entry, /early alpha/i);
+  assert.ok(entry.includes('href="https://github.com/dills122/tadpole"'));
+  assert.ok(entry.includes('href="https://github.com/dills122/tadpole/releases"'));
+  const division = read("/org/shrimpworks/index.html");
+  assert.doesNotMatch(collectionPage(division).about.description, /Tadpole/i);
+  assert.ok(collectionIds(division).includes("project-tadpole"));
+  for (const html of [entry, division, read("/org/lady-international/index.html")]) {
+    const tadpole = Array.from(html.matchAll(/<article\b.*?<\/article>/gs))
+      .find(([article]) => article.includes('aria-label="Tadpole links"'))?.[0];
+    assert.ok(tadpole?.includes("We recommend clove"));
+    assert.ok(tadpole.includes('href="https://github.com/pierre-borckmans/clove"'));
+  }
+  assert.ok(!articleIds(catalog).includes("project-clove"));
+});
+
+test("the gallery indexes each public work once and links to the corresponding live scene", () => {
+  const ids = articleIds(paintings);
+  assert.deepEqual(ids, collectionIds(paintings));
+  const live = Array.from(paintings.matchAll(/<article [^>]*id="([^"]+)"[^>]*>\s*<a href="https:\/\/dills122\.github\.io\/([^"]+)"/g),
+    ([, id, path]) => [id, path]);
+  assert.equal(live.length, ids.length);
+  const destinations = new Set(live.map(([, path]) => path));
+  assert.equal(destinations.size, 31);
+  for (const repo of ["library-street", "punxsutawney-1953", "capitol-park", "capitol-park-detroit", "open-all-night"]) {
+    assert.ok(destinations.has(repo + "/"), repo);
+  }
+  for (const id of ["cafe", "station", "market", "courtyard", "night-market", "diner"]) {
+    assert.ok(destinations.has("people-watching/#" + id), id);
+  }
+  for (let n = 1; n <= 10; n++) {
+    assert.ok(destinations.has("living-paintings/#e" + String(n).padStart(2, "0")));
+  }
+  for (const id of ["moon-fields", "ship-up-the-hill", "everyone-moves-over", "water-tank", "what-was-spilled",
+    "whitsters-meadow", "twelve-doors", "one-stone-each", "low-rows", "one-moon"]) {
+    assert.ok(destinations.has("living-paintings-claude/#" + id), id);
+  }
+  const previews = Array.from(paintings.matchAll(/<img [^>]*src="(\/paintings\/[^"]+)"[^>]*alt="([^"]+)"/g));
+  assert.equal(previews.length, ids.length + 3);
+  assert.equal(new Set(previews.map(([, path]) => path)).size, 33);
+  for (const [, path] of previews) assert.ok(existsSync(new URL("../dist" + path, import.meta.url)), path);
+  assert.equal(paintings.match(/type="radio" name="moment"/g).length, 3);
+  assert.match(paintings, /property="og:image" content="https:\/\/shwimp\.studio\/paintings\/share\.jpg"/);
+  assert.ok(existsSync(new URL("../dist/paintings/share.jpg", import.meta.url)));
 });
 
 test("Session Chat and the two football projects follow the jam in the featured list", () => {
@@ -189,15 +274,33 @@ test("Session Chat and the two football projects follow the jam in the featured 
   assert.ok(kit.includes('href="https://github.com/dills122/footy-data-kit/releases"'));
 });
 
-test("Playroom is featured and Reef Records stays attached to Reef", () => {
+test("Playroom is featured with workshop and setup links", () => {
   for (const html of [home, catalog]) {
     const playroom = html.match(/<article [^>]*id="project-playroom".*?<\/article>/s)?.[0];
-    assert.ok(playroom?.includes('href="https://dills122.github.io/playroom/"'));
-    assert.ok(playroom.includes('href="https://dills122.github.io/playroom/#setup"'));
-    const reef = html.match(/<article [^>]*id="project-reef".*?<\/article>/s)?.[0];
-    assert.ok(reef?.includes('href="https://github.com/dills122/reef-records"'));
-    assert.ok(!articleIds(html).includes("project-reef-records"));
+    assert.ok(playroom?.includes('href="https://dills122.github.io/playroom/showcase/"'));
+    assert.ok(playroom.includes('href="https://dills122.github.io/playroom/docs/components/#get-started"'));
   }
+});
+
+test("Reef leads with v2 and distinguishes the planned Bot Arena split", () => {
+  const division = read("/org/noodle-ventures/index.html");
+  assert.match(collectionPage(division).about.description, /Reef v2/);
+  for (const html of [home, catalog, division, read("/org/lady-international/index.html")]) {
+    const reef = Array.from(html.matchAll(/<article\b.*?<\/article>/gs))
+      .find(([article]) => article.includes('aria-label="Reef links"'))?.[0];
+    assert.ok(reef);
+    assert.match(reef, /institutional trading simulator/i);
+    assert.match(reef, /Bot Arena will become a separate project/);
+    assert.match(reef, /invite-only/);
+    assert.equal(reef.match(/<a [^>]*href="([^"]+)"/)[1], "https://github.com/Shrimpworks/reef-v2");
+    for (const url of ["https://github.com/dills122/reef", "https://dills122.github.io/reef/",
+      "https://reef-arena-admin.shrimpworks.dev/", "https://github.com/dills122/reef-records"]) {
+      assert.ok(reef.includes('href="' + url + '"'), url);
+    }
+  }
+  assert.ok(articleIds(home).includes("project-reef"));
+  assert.ok(!articleIds(catalog).includes("project-reef-records"));
+  assert.ok(!articleIds(catalog).includes("project-bot-arena"));
 });
 
 test("archived projects stay separate from the playable jam games", () => {
@@ -228,7 +331,7 @@ test("the holiday jam stays one feature linking to the eight-game collection", (
 
 test("the Games overview offers direct play links for the three studio favorites", () => {
   const overview = games.match(/<header [^>]*id="overview".*?<\/header>/s)[0];
-  const picks = Array.from(overview.matchAll(/<a class="cover" [^>]*href="https:\/\/dills122\.github\.io\/([^/]+)\/"[^>]*>(.*?)<\/a>/gs));
+  const picks = Array.from(overview.matchAll(/<a class="cover" [^>]*href="https:\/\/baby-grand-amusements\.github\.io\/([^/]+)\/"[^>]*>(.*?)<\/a>/gs));
   assert.deepEqual(picks.map(([, slug]) => slug), ["uninstall-wizard", "shwimp-valley", "pulse-drive"]);
   for (const [, slug, link] of picks) {
     assert.ok(articleIds(games).includes(slug));
@@ -238,6 +341,15 @@ test("the Games overview offers direct play links for the three studio favorites
 });
 
 test("the library lists each browser game once and keeps its collection's play and source URLs", () => {
+  const teams = {
+    "hold-paws": "Skipper", "going-going-goblin": "Copper", "pocket-taffy": "Gumball",
+    "the-last-edition": "Lantern", "snip-shop": "Orchid",
+    backstitch: "Halftone", "ding-and-dent": "Apricot", "thar-she-blows-back": "Spindle",
+    "six-feet-downhill": "Lobster", "the-away-end": "Nightjar", buttonhook: "Button",
+    "the-drachma-drop": "Kestrel", "please-remain-on-the-air": "Marble",
+    "wide-appeal": "Velvet", "shove-city": "Tuba", "one-adult": "Toaster",
+    "bait-and-ballot": "Wildcard", "act-casual-shwimp": "Marmalade", "shwimps-swing-vote": "Pickle", "pier-pressure": "Sardine",
+  };
   const ids = articleIds(games);
   assert.equal(ids.length, new Set(ids).size);
   assert.deepEqual(ids, collectionIds(games));
@@ -245,16 +357,22 @@ test("the library lists each browser game once and keeps its collection's play a
   for (const [, id, group, entry] of games.matchAll(/<article [^>]*id="([^"]+)"[^>]*data-collection="([^"]+)"[^>]*>(.*?)<\/article>/gs)) {
     counts[group] = (counts[group] ?? 0) + 1;
     const repo = ["standalone", "holiday-game-jam"].includes(group) ? id : group;
-    const play = repo === id ? id : group === "512-byte-game-jam" ? repo + "/game-jam/web" : repo + "/" + id;
-    assert.ok(entry.includes('href="https://dills122.github.io/' + play + '/"'), id);
-    assert.ok(entry.includes('href="https://github.com/dills122/' + repo + '"'), id);
+    const diskPicker = group === "512-byte-game-jam" && id !== "core-dump";
+    let play = repo === id ? id : repo + "/" + id;
+    if (teams[id]) play = repo + "/games/" + teams[id];
+    if (diskPicker) play = repo + "/game-jam/web";
+    if (id === "core-dump") play = repo + "/core-dump/web";
+    assert.ok(entry.includes('href="' + gameSite + '/' + play + '/"'), id);
+    assert.ok(entry.includes('href="' + gameSource + '/' + repo + '"'), id);
     const action = entry.match(/<a class="play"[^>]*aria-label="([^"]+)"[^>]*>\s*([^<]+)</);
     assert.ok(action[1].startsWith(action[2].trim()), `Visible action missing from accessible name for ${id}`);
+    assert.equal(action[2].trim(), diskPicker ? "Choose disk" : "Play");
     const preview = entry.match(/<img [^>]*src="([^"]+)"/)[1];
     assert.ok(existsSync(new URL("../dist" + preview, import.meta.url)), preview);
   }
   assert.deepEqual(counts, {
-    standalone: 10, "holiday-game-jam": 8, "boxing-day-game-jam": 4, "lunch-break-jam": 5, "512-byte-game-jam": 4,
+    standalone: 15, "holiday-game-jam": 8, "boxing-day-game-jam": 4, "lunch-break-jam": 5, "512-byte-game-jam": 4,
+    "one-more-turn-game-jam": 5, "floppy-disk-game-jam": 8, "shwimp-for-mayor-game-jam": 7,
   });
   assert.ok(ids.includes("shwimp-valley"));
   assert.ok(ids.includes("successmaker-computer-lab"));

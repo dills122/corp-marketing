@@ -1,5 +1,6 @@
 ---
 import { ecosystem } from "../data/site";
+import { gameSource } from "../data/games";
 
 const year = new Date().getFullYear();
 ---
@@ -17,6 +18,7 @@ const year = new Date().getFullYear();
         <a href="/">Home</a>
         <a href="/#projects">Featured</a>
         <a href="/projects/">All projects</a>
+        <a href="/living-paintings/">Living Paintings</a>
         <a href="/games/">Games</a>
         <a href="/open-source/">Open source</a>
         <a href="/feed.xml">Contributions RSS</a>
@@ -37,6 +39,7 @@ const year = new Date().getFullYear();
       <nav aria-label="External channels">
         <p>Elsewhere</p>
         <a href="https://github.com/dills122" target="_blank" rel="noopener noreferrer"><span>GitHub <span data-arrow="up-right" aria-hidden="true">↗</span></span></a>
+        <a href={gameSource} target="_blank" rel="noopener noreferrer"><span>Baby Grand on GitHub <span data-arrow="up-right" aria-hidden="true">↗</span></span></a>
         <a href="https://www.linkedin.com/in/dssteele122/" target="_blank" rel="noopener noreferrer"><span>LinkedIn <span data-arrow="up-right" aria-hidden="true">↗</span></span></a>
         <a href="https://dsteele.dev/" target="_blank" rel="noopener noreferrer"><span>dsteele.dev <span data-arrow="up-right" aria-hidden="true">↗</span></span></a>
         <a href="https://github.com/dills122/corp-marketing" target="_blank" rel="noopener noreferrer"><span>Site source <span data-arrow="up-right" aria-hidden="true">↗</span></span></a>

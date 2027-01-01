@@ -1,3 +1,8 @@
+const owner = "Baby-Grand-Amusements";
+export const gameSite = `https://${owner.toLowerCase()}.github.io`;
+export const gameSource = `https://github.com/${owner}`;
+const diskPicker = "512-byte-game-jam/game-jam/web";
+
 type Game = {
   slug: string;
   name: string;
@@ -11,8 +16,9 @@ function browserGame(game: Game, repo = game.slug, path = repo) {
   return {
     ...game,
     preview: `/games/${game.image ?? game.slug}.webp`,
-    play: `https://dills122.github.io/${path}/`,
-    source: `https://github.com/dills122/${repo}`,
+    play: `${gameSite}/${path}/`,
+    source: `${gameSource}/${repo}`,
+    action: path === diskPicker ? "Choose disk" : "Play",
   };
 }
 
@@ -79,6 +85,34 @@ export const games = [
 
 const standalone = [
   {
+    slug: "the-ninth-life",
+    name: "The Ninth Life",
+    genre: "Heist",
+    summary: "Switch between three cats and pull off four heists in Port Marzipan. Your getaway vehicle is a dessert trolley.",
+    alt: "Three cats on a rooftop under a full moon.",
+  },
+  {
+    slug: "the-other-left",
+    name: "The Other Left",
+    genre: "Interactive fiction",
+    summary: "Get Dad where he’s going from inside the dashboard. The only directions you can give are the ones his daughter recorded when she was eight.",
+    alt: "Dad and Josie seen from a dashboard with handwritten navigation buttons.",
+  },
+  {
+    slug: "take-it-from-the-end",
+    name: "Take It From the End",
+    genre: "Musical comedy",
+    summary: "Start at the curtain call and work backwards. Aim the spotlight to decide who has to sing the next line.",
+    alt: "A cast of tiny performers takes the stage between red curtains.",
+  },
+  {
+    slug: "the-great-indoors",
+    name: "The Great Indoors",
+    genre: "Fishing",
+    summary: "Cast a line into Granddad’s wallpaper. When the pattern starts tugging back, reel it in.",
+    alt: "An enormous orange fish swims through the wallpaper above an armchair.",
+  },
+  {
     slug: "wrenlight",
     name: "Wrenlight",
     genre: "Turn-based RPG",
@@ -140,6 +174,13 @@ const standalone = [
     genre: "Story puzzle",
     summary: "Connect nine callers on the night switchboard. A whale wants to hear the sea and someone needs the number for Yesterday.",
     alt: "A whale floats above the city behind the illuminated switchboard.",
+  },
+  {
+    slug: "there-there",
+    name: "There, There",
+    genre: "Horror",
+    summary: "It’s 3:07 in the morning. Follow the crying down the hall, settle her and try to get back to bed. Ages 12 and up. Contains jump scares and screaming.",
+    alt: "A grainy monitor shows a dark corridor under a single ceiling lamp.",
   },
   {
     slug: "may-i-be-excused",
@@ -219,7 +260,7 @@ const lunchBreak = [
   },
 ].map((game) => browserGame(game, "lunch-break-jam", `lunch-break-jam/${game.slug}`));
 
-// All four disks use one public emulator. It has no per-disk URLs.
+// Three disks share the picker. Core Dump has its own emulator.
 const disks = [
   {
     slug: "meet-me-halfway",
@@ -249,9 +290,135 @@ const disks = [
     summary: "Turn a shield to block errors flying at the core from four directions. This was the warm-up for the jam.",
     alt: "A bright green core with a shield and incoming errors.",
   },
-].map((game) => browserGame(game, "512-byte-game-jam", "512-byte-game-jam/game-jam/web"));
+].map((game) => browserGame(game, "512-byte-game-jam",
+  game.slug === "core-dump" ? "512-byte-game-jam/core-dump/web" : diskPicker));
 
-export const jams = [
+type Jam = {
+  id: string;
+  name: string;
+  summary: string;
+  cover: string;
+  site?: string;
+  games: ReturnType<typeof browserGame>[];
+};
+
+// These jams publish each build under a case-sensitive team directory.
+function teamJam(id: string, name: string, summary: string, cover: string, entries: (Game & { team: string })[]): Jam {
+  return {
+    id, name, summary,
+    cover: `/games/${cover}.webp`,
+    site: `${gameSite}/${id}/`,
+    games: entries.map(({ team, ...game }) => browserGame(game, id, `${id}/games/${team}`)),
+  };
+}
+
+export const jams: Jam[] = [
+  teamJam("one-more-turn-game-jam", "One More Turn", "Five games about unintended consequences. Even a bad shot can set up the next one.", "jam-one-more-turn", [
+    {
+      slug: "hold-paws", team: "Skipper", name: "Hold Paws!", genre: "Puzzle",
+      summary: "Link the otters paw to paw and use the whole chain to guide a flock of ducklings home.",
+      alt: "Three otters splash through white water with a duckling.",
+    },
+    {
+      slug: "going-going-goblin", team: "Copper", name: "Going, Going, Goblin!", genre: "Strategy",
+      summary: "Run a wizard’s auction. The trouble starts when the enchanted lots go to work for their new owners.",
+      alt: "A goblin in a purple top hat raises an auction hammer.",
+    },
+    {
+      slug: "pocket-taffy", team: "Gumball", name: "Pocket Taffy", genre: "Billiards",
+      summary: "Line up a shot on a table full of candy. Pluck the strand of gum it leaves behind for another go.",
+      alt: "A red candy ball trails ribbons of pink taffy.",
+    },
+    {
+      slug: "the-last-edition", team: "Lantern", name: "The Last Edition", genre: "Word puzzle",
+      summary: "The island is sinking. Rearrange the front page to get the residents out before the presses stop.",
+      alt: "Newspaper pages fly over an island in the path of a huge wave.",
+    },
+    {
+      slug: "snip-shop", team: "Orchid", name: "Snip Shop", genre: "Puzzle",
+      summary: "Fill bouquet orders from one enchanted plant. Each snip decides what will bloom next.",
+      alt: "Gold scissors among red and pink flowers.",
+    },
+  ]),
+  teamJam("floppy-disk-game-jam", "Floppy Disk Game Jam", "Eight takes on “The Other Side.” Each team had to fit its game on a single 3½-inch floppy.", "jam-floppy", [
+    {
+      slug: "backstitch", team: "Halftone", name: "Backstitch", genre: "Puzzle",
+      summary: "Stitch a path across the cloth for the mice. Flip it over to see where your thread can catch bugs.",
+      alt: "A mouse carries a needle and red thread over a stitched village.",
+    },
+    {
+      slug: "ding-and-dent", team: "Apricot", name: "Ding & Dent", genre: "Physics puzzle",
+      summary: "Get both ladybugs into place by tilting a lid. Make a dent on one side and the other bug has a hill to climb.",
+      alt: "A red and a blue ladybug ride opposite sides of a tin lid.",
+    },
+    {
+      slug: "thar-she-blows-back", team: "Spindle", name: "Thar She Blows Back!", genre: "Arcade",
+      summary: "The whalers have caught you. Dive and turn to send their ships swinging on the harpoon ropes.",
+      alt: "A great whale rises from the waves beside sailing ships.",
+    },
+    {
+      slug: "six-feet-downhill", team: "Lobster", name: "Six Feet Downhill", genre: "Racing",
+      summary: "Shift your skeleton from side to side in a speeding coffin. You’ve got one last ferry to catch.",
+      alt: "A skeleton in a red top hat rides in a coffin.",
+    },
+    {
+      slug: "the-away-end", team: "Nightjar", name: "The Away End", genre: "Sports",
+      summary: "Get a section of the stands to shout together. With enough breath you can blow a giant fish into the net.",
+      alt: "A yellow fish flies above raised scarves in a stadium.",
+    },
+    {
+      slug: "buttonhook", team: "Button", name: "Buttonhook", genre: "Boxing",
+      summary: "Call the fight from the corner with a code only your boxer knows. Change the signals as the bout wears on.",
+      alt: "Two boxers square off in red and blue gloves.",
+    },
+    {
+      slug: "the-drachma-drop", team: "Kestrel", name: "The Drachma Drop", genre: "Arcade",
+      summary: "Bounce a coin across the deck of Poseidon’s barge and land it in a cup.",
+      alt: "A crowned Poseidon holds up a glowing coin.",
+    },
+    {
+      slug: "please-remain-on-the-air", team: "Marble", name: "Please Remain on the Air", genre: "Strategy",
+      summary: "Dispatch trains over the radio and find time between calls to coax a very large salamander home.",
+      alt: "A spotted salamander towers over a radio mast at sunset.",
+    },
+  ]),
+  teamJam("shwimp-for-mayor-game-jam", "Shwimp for Mayor", "Seven campaign stops in Port Marzipan. Shwimp needs every vote, including the ones under the pier.", "jam-mayor", [
+    {
+      slug: "wide-appeal", team: "Velvet", name: "Wide Appeal", genre: "Driving",
+      summary: "Widen the campaign limo to collect votes across several lanes. Squeeze it back together for the next sign.",
+      alt: "A turquoise limo stretches across a palm-lined highway.",
+    },
+    {
+      slug: "shove-city", team: "Tuba", name: "Shove City!", genre: "City puzzle",
+      summary: "Slide a whole block of buildings at a time to rearrange the city before high tide.",
+      alt: "Colorful buildings on a square grid with yellow arrows around the edges.",
+    },
+    {
+      slug: "one-adult", team: "Toaster", name: "One (1) Adult", genre: "Racing",
+      summary: "Get three cats into a trench coat and beat a dog to City Hall. Duck when the street gets crowded.",
+      alt: "Three cats stacked in a trench coat on a shopping street.",
+    },
+    {
+      slug: "bait-and-ballot", team: "Wildcard", name: "Bait & Ballot", genre: "Arcade",
+      summary: "Word just came in that fish have the vote. Lower Shwimp into the harbor from a crane to canvass the schools.",
+      alt: "Fish swim beneath the harbor as Shwimp hangs from a crane.",
+    },
+    {
+      slug: "act-casual-shwimp", team: "Marmalade", name: "Act Casual, Shwimp!", genre: "Stealth",
+      summary: "Slip away from the party to steal some fish for the voters. Be back on two feet when the cameras flash.",
+      alt: "Party guests and a camera’s field of view on a tiled floor.",
+    },
+    {
+      slug: "shwimps-swing-vote", team: "Pickle", name: "Shwimp’s Swing Vote!", genre: "Arcade",
+      summary: "Pick up supporters in a conga line on the pier. Swing past Walter and take some of his with you.",
+      alt: "Two lines of voters wind across a wooden pier.",
+    },
+    {
+      slug: "pier-pressure", team: "Sardine", name: "Pier Pressure!", genre: "Brawler",
+      summary: "Debate night has come down to a duel on the pier. Swing a tuna and knock your opponent into the water three times.",
+      alt: "Two candidates collide in a burst of stars on the pier.",
+    },
+  ]),
   {
     id: "holiday-game-jam",
     name: "Holiday Game Jam",
@@ -263,7 +430,7 @@ export const jams = [
     id: "boxing-day-game-jam",
     name: "Boxing Day Game Jam",
     summary: "Four AI agents each made a game in a day. Play them and award your own rosette.",
-    site: "https://dills122.github.io/boxing-day-game-jam/",
+    site: `${gameSite}/boxing-day-game-jam/`,
     cover: "/games/boxing-day-game-jam.webp",
     games: boxingDay,
   },
@@ -271,14 +438,14 @@ export const jams = [
     id: "lunch-break-jam",
     name: "Lunch Break Jam",
     summary: "A city builder in ten minutes? Five games put big genres on a lunch break.",
-    site: "https://dills122.github.io/lunch-break-jam/",
+    site: `${gameSite}/lunch-break-jam/`,
     cover: "/games/lunch-break-jam.webp",
     games: lunchBreak,
   },
   {
     id: "512-byte-game-jam",
     name: "512-byte Game Jam",
-    summary: "Each game fits in a single boot sector. Pick a disk to run it in the browser emulator.",
+    summary: "Each game fits in a single boot sector. Choose one of three disks or play Core Dump on its own.",
     site: disks[0].play,
     cover: "/games/512-byte-game-jam.webp",
     games: disks,

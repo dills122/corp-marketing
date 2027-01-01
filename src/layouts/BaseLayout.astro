@@ -7,6 +7,7 @@ interface Props {
   title: string;
   description: string;
   canonicalPath: string;
+  socialImage?: { src: string; alt: string };
   breadcrumbs?: { name: string; path: string }[];
   collectionItems?: { name: string; path: string; description: string }[];
   organization?: { name: string; description: string; parent?: { name: string; slug: string } };
@@ -16,8 +17,8 @@ const { title, description, canonicalPath, breadcrumbs = [], collectionItems, or
 if (!Astro.site) throw new Error("The Astro site URL is required for canonical metadata.");
 const siteUrl = new URL("/", Astro.site);
 const canonicalUrl = new URL(canonicalPath, siteUrl);
-const socialImageUrl = new URL("/og-image.jpg", siteUrl);
-const socialImageAlt = "Shwimp Studios, an independent software studio.";
+const socialImageUrl = new URL(Astro.props.socialImage?.src ?? "/og-image.jpg", siteUrl);
+const socialImageAlt = Astro.props.socialImage?.alt ?? "Shwimp Studios, an independent software studio.";
 const organizationId = new URL("#organization", siteUrl).href;
 const websiteId = new URL("#website", siteUrl).href;
 const founderId = new URL("#dylan-steele", siteUrl).href;
@@ -31,7 +32,7 @@ const structuredData = {
       name: "Shwimp Studios",
       url: siteUrl.toString(),
       description:
-        "Software projects by Dylan Steele, including developer tools, market simulations, games, and open-source contributions.",
+        "Software projects by Dylan Steele, including living paintings, games, developer tools, market simulations and open-source contributions.",
       logo: new URL("/favicon.svg", siteUrl).href,
       founder: { "@id": founderId },
     },

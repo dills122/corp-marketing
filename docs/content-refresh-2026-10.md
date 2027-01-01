@@ -39,7 +39,7 @@ There are no client-side GitHub calls, credentials, or new dependencies.
 | Angular Usage Lookup | [README](https://github.com/dills122/angular-usage-lookup#readme), [v0.1.0](https://github.com/dills122/angular-usage-lookup/releases/tag/v0.1.0) | Add under Shrimpworks as a pilot release. Explain Angular/Nx usage evidence and coverage limits; no application edits. |
 | ask-formly | [README](https://github.com/dills122/ask-formly#readme) | Add under Shrimpworks as a local proof of concept. Small curated knowledge sample, MCP delivery, public one-command installation still ahead. |
 | Formly Contract | [README](https://github.com/dills122/formly-contract#readme) | Replace the early-experiment description with concrete compiler/package capabilities and pre-release status. npm packages, production MCP, and automatic browser-test generation are not shipped. |
-| Sandtable | [README](https://github.com/dills122/sandtable#readme) | Reflect engine, campaign hosting, and Maproom UI work. Label as Early development and retain the planned first playable release. |
+| Sandtable | [README](https://github.com/Baby-Grand-Amusements/sandtable#readme) | Reflect engine, campaign hosting, and Maproom UI work. Label as Early development and retain the planned first playable release. |
 | Kyn | [Merged package PR](https://github.com/microsoft/winget-pkgs/pull/430084), [manifest directory](https://github.com/microsoft/winget-pkgs/tree/master/manifests/d/DylanSteele/Kyn/0.1.3) | Add the verified WinGet distribution link to the existing project. |
 | Session Chat | [README](https://github.com/dills122/session-chat#readme), [project site](https://dills122.github.io/session-chat/) | Add the public project site; retain research limitations. |
 

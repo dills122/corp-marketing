@@ -10,7 +10,7 @@ Recent commits alone are not treated as proof of a release or a working hosted s
 
 | Project | Evidence | Editorial decision |
 | --- | --- | --- |
-| Sandtable | [README](https://github.com/dills122/sandtable#readme) | Feature the pre-alpha campaign simulation engine. Playable campaigns and the player UI remain future work. |
+| Sandtable | [README](https://github.com/Baby-Grand-Amusements/sandtable#readme) | Feature the pre-alpha campaign simulation engine. Playable campaigns and the player UI remain future work. |
 | Independent Reviewer | [README](https://github.com/dills122/independent-reviewer#readme) | Feature the source-built review CLI; identify it as pre-release. |
 | Formly Contract | [README and product-status links](https://github.com/dills122/formly-contract#readme); owner's clarification on 2026-09-22 | Describe early form-metadata experimentation. Mark its future uncertain, with no commitment to continued development or a public release. |
 | Package Spelunker | [README](https://github.com/dills122/package-spelunker#readme); owner's clarification on 2026-09-22 | Describe the initial package-analysis work. Mark its future uncertain; broader repository analysis and agent tooling are exploratory, not a committed roadmap. |
